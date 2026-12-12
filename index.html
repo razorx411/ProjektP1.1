@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hafid Fathurrohman — Interactive 3D Book Portfolio." />
+  <title>Hafid Fathurrohman</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <div class="desk-shell">
+
+    <header class="desk-topbar">
+      <nav class="desk-chapters" aria-label="Book Chapters">
+        <button type="button" class="chapter-tab is-active" data-spread="0" data-i18n="tab_cover">Cover</button>
+        <button type="button" class="chapter-tab" data-spread="1" data-i18n="tab_works">About &amp; Works</button>
+        <button type="button" class="chapter-tab" data-spread="2" data-i18n="tab_notes">Stack &amp; Notes</button>
+        <button type="button" class="chapter-tab" data-spread="3" data-i18n="tab_essay">Essay</button>
+        <button type="button" class="chapter-tab" data-spread="4" data-i18n="tab_support">Support</button>
+      </nav>
+
+      <div class="desk-controls" id="deskControls">
+        <button type="button" id="lofiToggle" class="desk-text-btn" data-ctrl-color="green" aria-pressed="false"
+          aria-label="Toggle lo-fi music">
+          <img src="assets/icons/lofi.png" alt="" class="lofi-icon" aria-hidden="true">
+          <span class="lofi-label">Lo-fi: Off</span>
+        </button>
+        <button type="button" id="langToggle" class="desk-text-btn" data-ctrl-color="blue" aria-label="Switch language">
+          <img src="assets/icons/language.png" alt="" class="lang-icon" aria-hidden="true">
+          <span class="lang-code" id="langCode">EN</span>
+        </button>
+        <button type="button" id="darkToggle" class="desk-text-btn" data-ctrl-color="purple"
+          aria-label="Toggle dark mode">Dark</button>
+        <button type="button" id="infoToggle" class="desk-text-btn" data-ctrl-color="blue" aria-label="Book information">
+          <img src="assets/icons/info.png" alt="" class="info-icon" aria-hidden="true">
+        </button>
+      </div>
+    </header>
+
+    <main class="book-stage" id="bookStage">
+      <div class="book-3d is-closed" id="book3d">
+
+        <div class="book-desk-shadow" aria-hidden="true"></div>
+
+        <div class="book-base" aria-hidden="true">
+          <div class="book-board book-board--left"></div>
+          <div class="book-board book-board--right"></div>
+          <div class="book-spine-center"></div>
+          <div class="book-stack book-stack--left" id="stackLeft"></div>
+          <div class="book-stack book-stack--right" id="stackRight"></div>
+        </div>
+
+        <div class="book-leaves">
+
+          <!-- LEAF 0: Front Cover (Programming Textbook Style) / Page 01 (About & Contents) -->
+          <div class="book-leaf" data-leaf="0">
+            <div class="leaf-face leaf-face--front leaf-face--cover" id="frontCoverFace">
+              <div class="cover-band" aria-hidden="true"></div>
+
+              <div class="cover-top-meta">
+                <span>FIRST EDITION</span>
+                <span>RAZORCODE.XYZ</span>
+              </div>
+
+              <div class="cover-body">
+                <p class="cover-kicker" data-i18n="cover_edition">Vol. I · Personal Edition</p>
+                <h1 class="cover-title">Hafid<br />Fathurrohman</h1>
+                <div class="cover-rule"></div>
+                <p class="cover-sub" data-i18n="cover_subtitle">Selected works, notes, and late-night experiments.</p>
+              </div>
+
+              <div class="cover-art-box">
+                <img src="assets/icons/favicon.png" alt="Hafid mascot" class="cover-art-img">
+                <span class="cover-art-fig">fig. 01 — @razorx411</span>
+              </div>
+
+              <div class="cover-footer">
+                <span class="cover-publisher">RAZORCODE PRESS</span>
+                <button type="button" class="cover-open-btn" id="openBookBtn" data-i18n="cover_open">Open Book
+                  →</button>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+
+            <div class="leaf-face leaf-face--back">
+              <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
+                aria-label="Close cover"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="sidebar_about">About</span>
+                  <span>@razorx411</span>
+                </div>
+
+                <div class="profile-row">
+                  <div class="profile-avatar">
+                    <img src="assets/images/avatar.jpg" alt="Hafid Fathurrohman">
+                  </div>
+                  <div>
+                    <h2 class="profile-name">Hafid Fathurrohman</h2>
+                    <p class="profile-sub" data-i18n="profile_role">Information Systems · UPN Veteran Jatim</p>
+                  </div>
+                </div>
+
+                <p class="page-text" data-i18n="about_bio_short">Undergraduate student at UPN Veteran Jawa Timur. I like
+                  poking around web apps, small games, Linux servers, and databases to see how pieces fit together.</p>
+
+                <div class="info-table">
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="meta_loc">Based in</span>
+                    <span>Surabaya, East Java</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="meta_open">Open to</span>
+                    <span data-i18n="meta_open_v">Internships &amp; Collabs</span>
+                  </div>
+                </div>
+
+                <div class="inline-links">
+                  <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
+                  <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener"
+                    class="text-link">LinkedIn ↗</a>
+                  <button type="button" class="text-link" id="copyEmailBtn" data-email="hello@razorcode.xyz"
+                    data-i18n="btn_copy_email">Copy Email</button>
+                </div>
+
+                <div class="page-running-head" style="margin-bottom:0.35rem;">
+                  <span data-i18n="toc_heading">Contents</span>
+                </div>
+                <div class="toc-list">
+                  <button type="button" class="toc-item" data-spread="1">
+                    <span data-i18n="toc_1">I. Selected Works</span>
+                    <span class="toc-pg">02</span>
+                  </button>
+                  <button type="button" class="toc-item" data-spread="2">
+                    <span data-i18n="toc_2">II. NoteBeans &amp; Notes</span>
+                    <span class="toc-pg">03–04</span>
+                  </button>
+                  <button type="button" class="toc-item" data-spread="3">
+                    <span data-i18n="toc_3">III. AksaraLoka Essay &amp; Matcha</span>
+                    <span class="toc-pg">05–06</span>
+                  </button>
+                </div>
+              </div>
+              <div class="page-folio">
+                <span>01</span>
+                <span data-i18n="folio_left_hint">← Cover</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+          </div>
+
+          <!-- LEAF 1: Page 02 (Works) / Page 03 (NoteBeans & Stack) -->
+          <div class="book-leaf" data-leaf="1">
+            <div class="leaf-face leaf-face--front">
+              <button type="button" class="page-turn-zone page-turn-zone--next" data-turn="next"
+                aria-label="Next page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="heading_featured">Selected Works</span>
+                  <span>I</span>
+                </div>
+
+                <article class="work-entry">
+                  <div class="work-head">
+                    <h3 class="work-title">AksaraLoka</h3>
+                    <span class="work-meta"><span data-i18n="proj_finished">Finished</span> · 2026</span>
+                  </div>
+                  <div class="work-frame work-frame--loka">
+                    <img src="assets/images/loka-logo.png" alt="AksaraLoka">
+                  </div>
+                  <p class="work-desc" data-i18n="akslok_desc">A web project for reading and practicing Indonesian
+                    regional scripts. Built with vanilla PHP, MySQL, and JavaScript so it stays fast and easy to host
+                    anywhere.</p>
+                  <div class="work-foot">
+                    <span class="work-stack-line">HTML · CSS · JavaScript · PHP · MySQL</span>
+                    <a href="https://github.com/razorx411/AksaraLoka" target="_blank" rel="noopener" class="text-link"
+                      data-i18n="p_view">View Repo →</a>
+                  </div>
+                </article>
+
+                <article class="work-entry">
+                  <div class="work-head">
+                    <h3 class="work-title">ChikaAI</h3>
+                    <span class="work-meta"><span data-i18n="proj_ongoing">In Progress</span> · 2024–</span>
+                  </div>
+                  <p class="work-desc" data-i18n="chika_desc">Personal sandbox in Python for testing chat interfaces,
+                    prompt pipelines, and hooking language models into small everyday tools.</p>
+                  <div class="work-foot">
+                    <span class="work-stack-line">Python · NLP · Prompt Pipelines</span>
+                    <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link"
+                      data-i18n="p_github">GitHub →</a>
+                  </div>
+                </article>
+              </div>
+              <div class="page-folio">
+                <span data-i18n="folio_next_hint">Turn page →</span>
+                <span>02</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+
+            <div class="leaf-face leaf-face--back">
+              <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
+                aria-label="Previous page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="heading_more_works">More Works &amp; Stack</span>
+                  <span>II</span>
+                </div>
+
+                <article class="work-entry">
+                  <div class="work-head">
+                    <h3 class="work-title">NoteBeans</h3>
+                    <span class="work-meta"><span data-i18n="proj_finished">Finished</span> · 2024</span>
+                  </div>
+                  <div class="work-frame work-frame--notebeans">
+                    <img src="assets/images/notebeans-logo.jpg" alt="NoteBeans">
+                  </div>
+                  <p class="work-desc" data-i18n="notebeans_desc">A lightweight desktop to-do app written in Java and
+                    JavaFX. Built as an OOP assignment and kept around because it starts fast and stays out of the way.
+                  </p>
+                  <div class="work-foot">
+                    <span class="work-stack-line">Java · JavaFX · OOP</span>
+                    <a href="https://github.com/razorx411/NoteBeans" target="_blank" rel="noopener" class="text-link"
+                      data-i18n="p_view">View Repo →</a>
+                  </div>
+                </article>
+
+                <div class="page-running-head" style="margin-top:0.2rem;">
+                  <span data-i18n="stack_heading">Tools &amp; Curiosity</span>
+                </div>
+                <div class="info-table">
+                  <div class="info-row">
+                    <span class="info-k">Web</span>
+                    <span>HTML, CSS, JS, PHP</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k">Backend &amp; Data</span>
+                    <span>MySQL, Python, Java</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k">Systems</span>
+                    <span>Linux, Docker, Git</span>
+                  </div>
+                </div>
+              </div>
+              <div class="page-folio">
+                <span>03</span>
+                <span data-i18n="folio_prev_hint">← Prev</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+          </div>
+
+          <!-- LEAF 2: Page 04 (Articles) / Page 05 (AksaraLoka Essay) -->
+          <div class="book-leaf" data-leaf="2">
+            <div class="leaf-face leaf-face--front">
+              <button type="button" class="page-turn-zone page-turn-zone--next" data-turn="next"
+                aria-label="Next page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="heading_articles">Articles &amp; Notes</span>
+                  <span>II</span>
+                </div>
+                <p class="page-lead" data-i18n="blog_sub">Notes on building things, learning in public, and mistakes
+                  worth remembering.</p>
+
+                <article class="note-item">
+                  <p class="note-meta" data-i18n="tag_dev">Dev · 6 min</p>
+                  <h3 class="note-title" data-i18n="blog1">What I learned building AksaraLoka from scratch</h3>
+                  <p class="note-exc" data-i18n="blog1_exc">Building a site for Indonesian regional scripts taught me
+                    way more about scope creep and shipping than any class project.</p>
+                  <button type="button" class="text-link" data-article="0" data-i18n="blog_read">Read →</button>
+                </article>
+
+                <article class="note-item">
+                  <p class="note-meta" data-i18n="tag_ops">DevOps · 8 min</p>
+                  <h3 class="note-title" data-i18n="blog2">Why I started learning DevOps early</h3>
+                  <p class="note-exc" data-i18n="blog2_exc">Most students wait until deployment week to touch Linux or
+                    Docker. Starting earlier saved me a lot of headaches.</p>
+                  <button type="button" class="text-link" data-article="1" data-i18n="blog_read">Read →</button>
+                </article>
+
+                <article class="note-item">
+                  <p class="note-meta" data-i18n="tag_game">GameDev · 5 min</p>
+                  <h3 class="note-title" data-i18n="blog3">Game dev taught me to think in systems</h3>
+                  <p class="note-exc" data-i18n="blog3_exc">Game loops, state machines, and collision bugs turned out to
+                    be the best way to understand state and architecture.</p>
+                  <button type="button" class="text-link" data-article="2" data-i18n="blog_read">Read →</button>
+                </article>
+
+                <article class="note-item">
+                  <p class="note-meta" data-i18n="tag_db">Database · 7 min</p>
+                  <h3 class="note-title" data-i18n="blog4">Database design mistakes I made and how I fixed them</h3>
+                  <p class="note-exc" data-i18n="blog4_exc">I skipped normalization, named columns on a whim, and forgot
+                    indexes until queries crawled. Here is what I changed.</p>
+                  <button type="button" class="text-link" data-article="3" data-i18n="blog_read">Read →</button>
+                </article>
+              </div>
+              <div class="page-folio">
+                <span data-i18n="folio_next_hint">Turn page →</span>
+                <span>04</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+
+            <div class="leaf-face leaf-face--back">
+              <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
+                aria-label="Previous page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span id="essayTopic">Dev · 6 min</span>
+                  <span>III</span>
+                </div>
+
+                <h2 class="page-heading" id="essayTitle">What I learned building AksaraLoka from scratch</h2>
+
+                <div class="essay-body" id="essayBodyLeft"></div>
+              </div>
+              <div class="page-folio">
+                <span>05</span>
+                <span data-i18n="folio_prev_hint">← Prev</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+          </div>
+
+          <!-- LEAF 3: Page 06 (Essay Part II) / Page 07 (Support) -->
+          <div class="book-leaf" data-leaf="3">
+            <div class="leaf-face leaf-face--front">
+              <button type="button" class="page-turn-zone page-turn-zone--next" data-turn="next"
+                aria-label="Next page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span id="essayTopicRight">Dev · 6 min</span>
+                  <span>III</span>
+                </div>
+
+                <div class="essay-body essay-body--cont" id="essayBodyRight"></div>
+              </div>
+              <div class="page-folio">
+                <span data-i18n="folio_next_hint">Turn page →</span>
+                <span>06</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+
+            <div class="leaf-face leaf-face--back">
+              <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
+                aria-label="Previous page"></button>
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="tab_support">Support</span>
+                  <span>IV</span>
+                </div>
+
+                <div class="support-box" style="margin:auto 0;">
+                  <img src="assets/images/anime-blush.gif" alt="anime blush" class="support-gif" />
+                  <div class="support-bubble">
+                    <p class="speech-1" data-i18n="support_line1">a-.. ano.. e-ehem.. (〃▽〃)</p>
+                    <p class="speech-2" data-i18n="support_line2">if you have spare change.. c-can you treat me a
+                      matcha..? &gt;_&lt;</p>
+                    <a href="https://ko-fi.com/hafidfathurrohman" target="_blank" rel="noopener"
+                      class="btn-book btn-book--accent" data-i18n="support_btn">buy me a matcha</a>
+                    <p class="speech-disc" data-i18n="support_disc">100% optional. No pressure.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="page-folio">
+                <span>07</span>
+                <span data-i18n="folio_prev_hint">← Prev</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+          </div>
+
+          <!-- LEAF 4: Page 08 (Colophon & End) -->
+          <div class="book-leaf" data-leaf="4">
+            <div class="leaf-face leaf-face--front">
+              <div class="page-scroll">
+                <div class="page-running-head">
+                  <span data-i18n="colophon_heading">Colophon</span>
+                  <span>IV</span>
+                </div>
+
+                <h2 class="page-heading" data-i18n="colophon_title">Thanks for reading.</h2>
+                <p class="page-text" data-i18n="colophon_body">This portfolio is built as a lightweight interactive 3D book using plain HTML, CSS, GSAP, and Web Audio—no heavy frameworks or page reloads.</p>
+
+                <div class="info-table">
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="info_version_label">Version</span>
+                    <span>v1.1</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="info_updated_label">Last Update</span>
+                    <span data-i18n="info_updated_val">12 Dec 2026</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k">Typefaces</span>
+                    <span>Plus Jakarta Sans &amp; JetBrains Mono</span>
+                  </div>
+                </div>
+
+                <div class="colophon-note" style="margin-top:auto;">
+                  <div>
+                    <div>© 2026 Hafid Fathurrohman</div>
+                    <div data-i18n="footer_right">Plain HTML, CSS &amp; Matcha.</div>
+                  </div>
+                  <button type="button" class="text-link" data-spread="0" data-i18n="btn_close_book">Close Book ↺</button>
+                </div>
+              </div>
+              <div class="page-folio">
+                <span>Fin.</span>
+                <span>08</span>
+              </div>
+              <div class="leaf-glaze"></div>
+            </div>
+
+            <div class="leaf-face leaf-face--back leaf-face--cover">
+              <div class="leaf-glaze"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <footer class="desk-bottombar">
+      <button type="button" id="prevPageBtn" class="desk-text-btn" data-i18n="nav_prev">← Prev</button>
+      <span class="page-counter" id="pageCounter">Cover</span>
+      <button type="button" id="nextPageBtn" class="desk-text-btn" data-i18n="nav_next">Next →</button>
+    </footer>
+
+  </div>
+
+  <!-- Info Popup Modal (Rounded, non-fullscreen) -->
+  <div class="info-modal-backdrop" id="infoModalBackdrop" aria-hidden="true">
+    <div class="info-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+      <div class="info-modal-head">
+        <div class="info-modal-title-wrap">
+          <img src="assets/icons/info.png" alt="" aria-hidden="true">
+          <div>
+            <h2 class="info-modal-title" id="infoModalTitle" data-i18n="info_modal_title">About This Book</h2>
+            <p class="info-modal-ver" data-i18n="info_modal_ver">Version 1.1 · Last Update: 12 Dec 2026</p>
+          </div>
+        </div>
+        <button type="button" class="info-close-btn" id="infoCloseBtn" aria-label="Close">×</button>
+      </div>
+
+      <div class="info-section">
+        <p class="info-section-label" data-i18n="info_features_title">Features</p>
+        <ul class="info-list">
+          <li data-i18n="info_f1">Interactive 3D double-sided book with GSAP page flips &amp; real page-turn SFX.</li>
+          <li data-i18n="info_f2">Persistent YouTube Lo-fi music player (never resets between pages).</li>
+          <li data-i18n="info_f3">Bilingual EN / ID switch, Dark / Light theme, and 2-page justified essays.</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <p class="info-section-label" data-i18n="info_howto_title">How to Use</p>
+        <ul class="info-list">
+          <li data-i18n="info_h1">Scroll down / up to open the book, flip pages, and close back to cover.</li>
+          <li data-i18n="info_h2">Click page edges, top chapter tabs, or use ← / → arrow keys (swipe on mobile).</li>
+          <li data-i18n="info_h3">Click any article on page 04 to read it across pages 05–06.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
