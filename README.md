@@ -11,13 +11,14 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
 ## Preview
 
 <p align="center">
-  <video src="./assets/vid/test1.mp4" controls autoplay muted loop playsinline width="100%">
-    Your browser or Markdown viewer does not support inline video.
-    <a href="./assets/vid/test1.mp4">Watch the preview video (MP4)</a>.
-  </video>
+  <a href="./assets/vid/test1.mp4">
+    <img src="./assets/images/test1.png" alt="3D Book Portfolio Preview" width="100%" />
+  </a>
 </p>
 
-> If the video doesn't autoplay inline on GitHub, click here to watch directly: **[assets/vid/test1.mp4](./assets/vid/test1.mp4)**
+<p align="center">
+  <sub>Click the preview image above (or <a href="./assets/vid/test1.mp4">here</a>) to watch the full video demo (MP4).</sub>
+</p>
 
 ---
 
