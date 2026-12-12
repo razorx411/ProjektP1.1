@@ -99,7 +99,7 @@ img {
   width: 100vw;
   height: 100vh;
   display: grid;
-  grid-template-rows: 48px 1fr 48px;
+  grid-template-rows: 48px 1fr 36px;
   overflow: hidden;
   position: relative;
 }
@@ -151,7 +151,19 @@ img {
   padding: 0.35rem 0.72rem;
   border-radius: var(--radius);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   transition: color 0.2s ease;
+}
+
+.nav-icon,
+.theme-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .chapter-tab.is-active[data-spread="0"] {
@@ -1168,7 +1180,7 @@ img {
   flex-wrap: wrap;
 }
 
-/* ── BOTTOM DESK BAR ── */
+/* ── BOTTOM DESK BAR (Thin contrasting footer) ── */
 
 .desk-bottombar {
   position: relative;
@@ -1178,6 +1190,14 @@ img {
   justify-content: center;
   gap: 1.5rem;
   padding: 0 1rem;
+  background: #dde5f2;
+  border-top: 1px solid rgba(15, 23, 42, 0.1);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+[data-theme="dark"] .desk-bottombar {
+  background: #0b0f17;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .page-counter {
@@ -1480,6 +1500,147 @@ img {
   flex-shrink: 0;
 }
 
+/* ── CUTE ANIME VIBING COMPANION (Perched flush on footer) ── */
+
+.vibe-buddy-wrap {
+  position: fixed;
+  right: 1.8rem;
+  bottom: 36px;
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.vibe-buddy-btn {
+  pointer-events: auto;
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: -2px;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 18px 18px 0 0;
+  transform-origin: 50% 100%;
+  transition: filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vibe-buddy-btn:focus-visible {
+  outline: 2px solid var(--c-blue);
+  outline-offset: 4px;
+}
+
+.vibe-buddy-img {
+  width: 112px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 -2px 8px rgba(15, 20, 35, 0.06));
+}
+
+[data-theme="dark"] .vibe-buddy-btn {
+  background: rgba(248, 250, 255, 0.94);
+  padding: 0.35rem 0.45rem 0;
+  margin-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: none;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .vibe-buddy-img {
+  width: 96px;
+  mix-blend-mode: normal;
+  filter: none;
+}
+
+/* Floating music notes (visible when Lo-fi is playing) */
+.vibe-notes {
+  position: absolute;
+  right: 10px;
+  bottom: calc(100% - 14px);
+  width: 90px;
+  height: 54px;
+  pointer-events: none;
+}
+
+.vibe-note {
+  position: absolute;
+  bottom: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0;
+  user-select: none;
+}
+
+.vibe-note--1 {
+  left: 12px;
+  color: var(--c-blue);
+}
+
+.vibe-note--2 {
+  left: 42px;
+  color: var(--c-magenta);
+  font-size: 1.05rem;
+}
+
+.vibe-note--3 {
+  right: 8px;
+  color: var(--c-green);
+  font-size: 0.9rem;
+}
+
+/* Click Notification Bubble */
+.vibe-toast {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 12px);
+  width: max-content;
+  max-width: 245px;
+  padding: 0.58rem 0.9rem;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 34px rgba(15, 20, 35, 0.16);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.92);
+  transform-origin: 85% 100%;
+  pointer-events: none;
+}
+
+.vibe-toast::after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--paper);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+
+.vibe-toast.is-visible {
+  visibility: visible;
+}
+
 /* ── MOBILE NOT-SUPPORTED GATE (Desktop-Focused) ── */
 
 .mobile-gate {
@@ -1519,10 +1680,11 @@ img {
     align-items: center;
   }
 
-  .mobile-gate-icon {
-    width: 64px;
-    height: 64px;
+  .mobile-gate-gif {
+    width: 112px;
+    height: 112px;
     object-fit: contain;
+    border-radius: 12px;
     margin-bottom: 1rem;
   }
 

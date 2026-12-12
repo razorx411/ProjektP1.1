@@ -99,5 +99,10 @@ window.TRANSLATIONS.id = {
   mobile_title: "Belum Mendukung Layar HP",
   mobile_body:  "Portfolio buku 3D interaktif ini dirancang khusus untuk layar desktop. Silakan buka lewat laptop atau komputer untuk pengalaman penuh.",
 
+  vibe_msg_1:     "Ssst… jangan ganggu dia, lagi asik menikmati musiknya! 🎧",
+  vibe_msg_2_off: "Mau ikut dengerin apa yang sedang ia dengar? Jangan lupa nyalain musik Lo-fi di pojok kanan atas ya! 🎶",
+  vibe_msg_2_on:  "Sekarang kamu lagi dengerin lagu yang sama bareng dia~ nikmati pelan-pelan ya 🎶",
+  vibe_msg_3:     "Heh, dicolek terus… biarin dia vibing dengan tenang dulu ya (〃▽〃)",
+
   footer_right: "HTML, CSS & Matcha."
 };

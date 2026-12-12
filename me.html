@@ -21,7 +21,7 @@
   <!-- Mobile Not-Supported Gate (Desktop-only portfolio) -->
   <div class="mobile-gate" id="mobileGate" role="alert">
     <div class="mobile-gate-card">
-      <img src="assets/icons/favicon.png" alt="Hafid Fathurrohman" class="mobile-gate-icon" />
+      <img src="assets/icons/sad.gif" alt="Not supported on mobile" class="mobile-gate-gif" />
       <span class="mobile-gate-pill" data-i18n="mobile_badge">Desktop Only</span>
       <h1 class="mobile-gate-title" data-i18n="mobile_title">Not Supported on Mobile</h1>
       <p class="mobile-gate-text" data-i18n="mobile_body">This interactive 3D book portfolio is designed exclusively for desktop screens. Please open it on a laptop or PC for the full experience.</p>
@@ -37,11 +37,25 @@
 
     <header class="desk-topbar">
       <nav class="desk-chapters" aria-label="Book Chapters">
-        <button type="button" class="chapter-tab is-active" data-spread="0" data-i18n="tab_cover">Cover</button>
-        <button type="button" class="chapter-tab" data-spread="1" data-i18n="tab_works">About &amp; Works</button>
-        <button type="button" class="chapter-tab" data-spread="2" data-i18n="tab_notes">Stack &amp; Notes</button>
-        <button type="button" class="chapter-tab" data-spread="3" data-i18n="tab_essay">Essay</button>
-        <button type="button" class="chapter-tab" data-spread="4" data-i18n="tab_support">Support</button>
+        <button type="button" class="chapter-tab is-active" data-spread="0">
+          <span data-i18n="tab_cover">Cover</span>
+        </button>
+        <button type="button" class="chapter-tab" data-spread="1">
+          <img src="assets/icons/person.png" alt="" class="nav-icon" aria-hidden="true">
+          <span data-i18n="tab_works">About &amp; Works</span>
+        </button>
+        <button type="button" class="chapter-tab" data-spread="2">
+          <img src="assets/icons/stack-of-books.png" alt="" class="nav-icon" aria-hidden="true">
+          <span data-i18n="tab_notes">Stack &amp; Notes</span>
+        </button>
+        <button type="button" class="chapter-tab" data-spread="3">
+          <img src="assets/icons/essay.png" alt="" class="nav-icon" aria-hidden="true">
+          <span data-i18n="tab_essay">Essay</span>
+        </button>
+        <button type="button" class="chapter-tab" data-spread="4">
+          <img src="assets/icons/latte-art.png" alt="" class="nav-icon" aria-hidden="true">
+          <span data-i18n="tab_support">Support</span>
+        </button>
       </nav>
 
       <div class="desk-controls" id="deskControls">
@@ -55,7 +69,10 @@
           <span class="lang-code" id="langCode">EN</span>
         </button>
         <button type="button" id="darkToggle" class="desk-text-btn" data-ctrl-color="purple"
-          aria-label="Toggle dark mode">Dark</button>
+          aria-label="Toggle dark mode">
+          <img src="assets/icons/moon.png" alt="" class="theme-icon" id="themeIcon" aria-hidden="true">
+          <span class="theme-label" id="themeLabel">Dark</span>
+        </button>
         <button type="button" id="infoToggle" class="desk-text-btn" data-ctrl-color="blue" aria-label="Book information">
           <img src="assets/icons/info.png" alt="" class="info-icon" aria-hidden="true">
         </button>
@@ -376,6 +393,19 @@
       <span class="page-counter" id="pageCounter">Cover</span>
       <button type="button" id="nextPageBtn" class="desk-text-btn" data-i18n="nav_next">Next →</button>
     </footer>
+
+    <!-- Cute Anime Vibing Companion (Bottom-Right) -->
+    <div class="vibe-buddy-wrap" id="vibeBuddyWrap">
+      <div class="vibe-toast" id="vibeToast" role="status" aria-live="polite" aria-hidden="true"></div>
+      <div class="vibe-notes" aria-hidden="true">
+        <span class="vibe-note vibe-note--1">♪</span>
+        <span class="vibe-note vibe-note--2">♫</span>
+        <span class="vibe-note vibe-note--3">♩</span>
+      </div>
+      <button type="button" class="vibe-buddy-btn" id="vibeBuddyBtn" aria-label="Vibing anime companion">
+        <img src="assets/images/cute-anime.gif" alt="Cute anime character vibing to music" class="vibe-buddy-img" draggable="false" />
+      </button>
+    </div>
 
   </div>
 

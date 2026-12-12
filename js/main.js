@@ -16,10 +16,13 @@
   /* ── THEME & I18N ── */
 
   function updateThemeButtonLabel() {
-    const btn = document.getElementById("darkToggle");
-    if (!btn || !window.TRANSLATIONS) return;
+    const label = document.getElementById("themeLabel");
+    const icon = document.getElementById("themeIcon");
+    if (!window.TRANSLATIONS) return;
     const t = window.TRANSLATIONS[currentLang] || window.TRANSLATIONS.en;
-    btn.textContent = currentTheme === "light" ? t.theme_dark : t.theme_light;
+    const isLight = currentTheme === "light";
+    if (label) label.textContent = isLight ? t.theme_dark : t.theme_light;
+    if (icon) icon.src = isLight ? "assets/icons/moon.png" : "assets/icons/day-mode.png";
   }
 
   function applyTheme(theme) {
@@ -597,10 +600,13 @@
       const idx = Number(tab.dataset.spread) || 0;
       const p = palette[idx] || palette[0];
 
+      const icon = tab.querySelector(".nav-icon");
+
       tab.addEventListener("pointerenter", () => {
         moveToTab(tab, false);
         if (gsap) {
           gsap.to(tab, { y: -1.5, color: p.color, duration: 0.22, ease: "power2.out", overwrite: "auto" });
+          if (icon) gsap.to(icon, { scale: 1.16, rotation: -6, duration: 0.26, ease: "back.out(2.4)", overwrite: "auto" });
         }
       });
 
@@ -615,6 +621,7 @@
             clearProps: isCur ? "" : "color",
             overwrite: "auto"
           });
+          if (icon) gsap.to(icon, { scale: 1, rotation: 0, duration: 0.22, ease: "power2.out", overwrite: "auto" });
         }
       });
 
@@ -725,7 +732,7 @@
 
     buttons.forEach((btn) => {
       const c = colors[btn.dataset.ctrlColor] || colors.blue;
-      const icon = btn.querySelector(".lang-icon, .info-icon, .lofi-icon");
+      const icon = btn.querySelector(".lang-icon, .info-icon, .lofi-icon, .theme-icon");
 
       btn.addEventListener("pointerenter", () => {
         showBubbleOn(btn);
@@ -806,6 +813,7 @@
       btn.classList.toggle("is-playing", on);
       btn.setAttribute("aria-pressed", String(on));
       if (label) label.textContent = on ? "Lo-fi: On" : "Lo-fi: Off";
+      window.dispatchEvent(new CustomEvent("lofi:state", { detail: { playing: on } }));
     };
 
     btn.addEventListener("click", async () => {
@@ -1051,6 +1059,159 @@
     });
   }
 
+  /* ── CUTE ANIME VIBING COMPANION ── */
+
+  function initVibeBuddy() {
+    const wrap = document.getElementById("vibeBuddyWrap");
+    const btn = document.getElementById("vibeBuddyBtn");
+    const toast = document.getElementById("vibeToast");
+    if (!wrap || !btn || !toast) return;
+
+    const gsap = window.gsap;
+    const notes = wrap.querySelectorAll(".vibe-note");
+    let lofiPlaying = false;
+    let clickCount = 0;
+    let hideTimer = null;
+    let bobTween = null;
+    let noteTweens = [];
+
+    const startVibing = () => {
+      wrap.classList.add("is-vibing");
+      if (!gsap) return;
+      if (bobTween) bobTween.kill();
+      bobTween = gsap.to(btn, {
+        scaleY: 1.045,
+        scaleX: 0.98,
+        rotation: 2.2,
+        duration: 0.42,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
+      noteTweens.forEach((tw) => tw.kill());
+      noteTweens = [];
+      notes.forEach((note, i) => {
+        const tl = gsap.timeline({ repeat: -1, delay: i * 0.55 });
+        tl.fromTo(
+          note,
+          { y: 6, x: 0, opacity: 0, scale: 0.7, rotation: -10 },
+          { y: -26, x: i % 2 === 0 ? -7 : 7, opacity: 0.95, scale: 1.05, rotation: 10, duration: 1.15, ease: "power1.out" }
+        ).to(note, {
+          y: -44,
+          opacity: 0,
+          scale: 0.85,
+          duration: 0.65,
+          ease: "power1.in"
+        });
+        noteTweens.push(tl);
+      });
+    };
+
+    const stopVibing = () => {
+      wrap.classList.remove("is-vibing");
+      if (bobTween) {
+        bobTween.kill();
+        bobTween = null;
+      }
+      noteTweens.forEach((tw) => tw.kill());
+      noteTweens = [];
+      if (gsap) {
+        gsap.to(btn, { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, duration: 0.35, ease: "power2.out", overwrite: "auto" });
+        gsap.to(notes, { opacity: 0, duration: 0.25, overwrite: "auto" });
+      }
+    };
+
+    window.addEventListener("lofi:state", (e) => {
+      lofiPlaying = Boolean(e.detail && e.detail.playing);
+      if (lofiPlaying) startVibing();
+      else stopVibing();
+    });
+
+    const showToast = (text) => {
+      toast.textContent = text;
+      toast.classList.add("is-visible");
+      toast.setAttribute("aria-hidden", "false");
+
+      if (hideTimer) clearTimeout(hideTimer);
+
+      if (gsap) {
+        gsap.killTweensOf(toast);
+        gsap.fromTo(
+          toast,
+          { opacity: 0, y: 10, scale: 0.88 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.9)" }
+        );
+      } else {
+        toast.style.opacity = "1";
+        toast.style.transform = "translateY(0) scale(1)";
+      }
+
+      hideTimer = setTimeout(() => {
+        toast.setAttribute("aria-hidden", "true");
+        if (gsap) {
+          gsap.to(toast, {
+            opacity: 0,
+            y: 6,
+            scale: 0.94,
+            duration: 0.24,
+            ease: "power2.in",
+            onComplete: () => toast.classList.remove("is-visible")
+          });
+        } else {
+          toast.style.opacity = "0";
+          toast.classList.remove("is-visible");
+        }
+      }, 3200);
+    };
+
+    btn.addEventListener("click", () => {
+      const t = (window.TRANSLATIONS && window.TRANSLATIONS[currentLang]) || (window.TRANSLATIONS && window.TRANSLATIONS.en) || {};
+      const step = clickCount % 3;
+      clickCount += 1;
+
+      const messages = [
+        t.vibe_msg_1 || "Shh… don't disturb her, she's lost in the music! 🎧",
+        lofiPlaying
+          ? (t.vibe_msg_2_on || "You're listening to the exact same track with her right now~ enjoy the vibe 🎶")
+          : (t.vibe_msg_2_off || "Want to hear what she's listening to? Don't forget to turn on the Lo-fi music up top! 🎶"),
+        t.vibe_msg_3 || "Hey, stop poking~ let her vibe in peace for a bit (〃▽〃)"
+      ];
+
+      if (gsap) {
+        if (bobTween) bobTween.pause();
+        const resumeVibe = () => {
+          if (lofiPlaying) startVibing();
+        };
+
+        if (step === 0) {
+          /* Effect 1: Startled elastic squish */
+          gsap.fromTo(
+            btn,
+            { scaleX: 1.12, scaleY: 0.88, rotation: -4, x: 0, y: 0 },
+            { scaleX: 1, scaleY: 1, rotation: 0, duration: 0.48, ease: "elastic.out(1.2, 0.45)", onComplete: resumeVibe }
+          );
+        } else if (step === 1) {
+          /* Effect 2: Playful little hop on the footer */
+          const tl = gsap.timeline({ onComplete: resumeVibe });
+          tl.to(btn, { y: -11, scaleY: 1.07, scaleX: 0.96, rotation: 2, duration: 0.17, ease: "power2.out" })
+            .to(btn, { y: 0, scaleY: 0.93, scaleX: 1.05, rotation: 0, duration: 0.16, ease: "power2.in" })
+            .to(btn, { scaleY: 1, scaleX: 1, duration: 0.24, ease: "elastic.out(1.1, 0.5)" });
+        } else {
+          /* Effect 3: Shy head-shake wiggle */
+          const tl = gsap.timeline({ onComplete: resumeVibe });
+          tl.to(btn, { x: -4, rotation: -3.5, duration: 0.07, ease: "power1.inOut" })
+            .to(btn, { x: 4, rotation: 3.5, duration: 0.08, ease: "power1.inOut" })
+            .to(btn, { x: -3, rotation: -2.5, duration: 0.08, ease: "power1.inOut" })
+            .to(btn, { x: 2, rotation: 1.8, duration: 0.08, ease: "power1.inOut" })
+            .to(btn, { x: 0, rotation: 0, duration: 0.12, ease: "power2.out" });
+        }
+      }
+
+      showToast(messages[step]);
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initThemeAndLang();
     initChapterNav();
@@ -1061,6 +1222,7 @@
     initClickFeedback();
     initCopyEmail();
     initLofiToggle();
+    initVibeBuddy();
     initCookieBanner();
   });
 })();

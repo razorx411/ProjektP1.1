@@ -8,12 +8,26 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
 
 ---
 
+## Preview
+
+<p align="center">
+  <video src="./assets/vid/test1.mp4" controls autoplay muted loop playsinline width="100%">
+    Your browser or Markdown viewer does not support inline video.
+    <a href="./assets/vid/test1.mp4">Watch the preview video (MP4)</a>.
+  </video>
+</p>
+
+> If the video doesn't autoplay inline on GitHub, click here to watch directly: **[assets/vid/test1.mp4](./assets/vid/test1.mp4)**
+
+---
+
 ## Features
 
 - **3D Interactive Book Spreads** — Double-sided 3D leaves with GSAP page-flip physics, dynamic stack thickness, spine shadows, and real page-turn audio (`assets/audio/page-turn.mp3`).
 - **True Book Pagination** — No internal scrollbars; long essays automatically span two facing pages (`pp. 05–06`) with justified typesetting, hyphenation, and drop caps.
-- **Persistent Lo-fi Player** — Built-in local audio player with GSAP fade-in/fade-out that keeps playing uninterrupted while flipping pages.
+- **Persistent Lo-fi Player & Vibing Companion** — Built-in local audio player with GSAP fade-in/fade-out that keeps playing uninterrupted while flipping pages, paired with an interactive bottom-right anime companion that vibes to the beat.
 - **Bilingual (`EN` / `ID`) & Theming** — Split translation files (`js/i18n/en.js`, `js/i18n/id.js`) plus synced Light & Dark themes.
+- **Desktop-Focused Experience** — Tailored for desktop screens with a clean mobile notice screen on small viewports.
 - **Content Studio (CRUD) + Vercel Auth** — Built-in admin panel (`admin.html`) to create, edit, and delete works, 2-page articles, and profile info, protected by a Vercel Serverless HMAC-SHA256 `HttpOnly` cookie auth endpoint (`api/auth.js`).
 
 ---
@@ -25,8 +39,8 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
 | Open / Turn / Close Book | Scroll down / up on the book stage |
 | Flip Next / Previous | Click right/left page edges, bottom buttons, or press `←` / `→` |
 | Jump to Chapter | Click the top-left chapter tabs or Table of Contents on `p. 01` |
-| Mobile Navigation | Swipe left / right across the book |
 | Music / Language / Theme / Info | Top-right controls bar |
+| Vibing Companion | Click the character on the bottom-right footer for interactive reactions |
 
 ---
 

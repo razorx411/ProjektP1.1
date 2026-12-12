@@ -99,5 +99,10 @@ window.TRANSLATIONS.en = {
   mobile_title: "Not Supported on Mobile",
   mobile_body:  "This interactive 3D book portfolio is designed exclusively for desktop screens. Please open it on a laptop or PC for the full experience.",
 
+  vibe_msg_1:     "Shh… don't disturb her, she's lost in the music! 🎧",
+  vibe_msg_2_off: "Want to hear what she's listening to? Don't forget to turn on the Lo-fi music up top! 🎶",
+  vibe_msg_2_on:  "You're listening to the exact same track with her right now~ enjoy the vibe 🎶",
+  vibe_msg_3:     "Hey, stop poking~ let her vibe in peace for a bit (〃▽〃)",
+
   footer_right: "Plain HTML, CSS & Matcha."
 };
