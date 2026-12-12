@@ -3,7 +3,7 @@
 An interactive personal portfolio designed as a physical 3D book resting on a desk, built with vanilla **HTML, CSS, JavaScript, and GSAP** — no frontend framework or build step required.
 
 - **Live:** [razorcode.xyz](https://razorcode.xyz)
-- **Version:** `v1.1.01`
+- **Version:** `v1.1.02`
 - **License:** [MPL-2.0](./LICENSE)
 
 ---
@@ -17,7 +17,7 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
   </video>
 </p>
 
-> If the video doesn't autoplay inline on GitHub, click here to watch directly: **[assets/vid/test1.mp4](./assets/vid/test1.mp4)**
+> If the video doesn't autoplay inline on GitHub, click here to watch directly: **[assets/img/test1.png](./assets/vid/test1.mp4)**
 
 ---
 
