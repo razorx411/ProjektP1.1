@@ -95,5 +95,9 @@ window.TRANSLATIONS.en = {
   btn_copy_email: "Copy Email",
   btn_copied:     "Copied!",
 
+  mobile_badge: "Desktop Only",
+  mobile_title: "Not Supported on Mobile",
+  mobile_body:  "This interactive 3D book portfolio is designed exclusively for desktop screens. Please open it on a laptop or PC for the full experience.",
+
   footer_right: "Plain HTML, CSS & Matcha."
 };

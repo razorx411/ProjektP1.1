@@ -1480,63 +1480,86 @@ img {
   flex-shrink: 0;
 }
 
-/* ── RESPONSIVE ── */
+/* ── MOBILE NOT-SUPPORTED GATE (Desktop-Focused) ── */
 
-@media (max-width: 900px) {
-  .book-3d {
-    --page-w: min(46vw, 430px);
-    --page-h: min(78vh, 660px);
-  }
-
-  .page-scroll {
-    padding: 1.15rem 1.25rem;
-  }
-
-  .page-folio {
-    padding: 0.45rem 1.25rem;
-  }
+.mobile-gate {
+  display: none;
 }
 
-@media (max-width: 720px) {
-  .desk-shell {
-    grid-template-rows: auto 1fr 44px;
+@media (max-width: 860px) {
+  .desk-shell,
+  .info-modal-backdrop,
+  .cookie-banner {
+    display: none !important;
   }
 
-  .desk-topbar {
-    flex-wrap: wrap;
-    padding: 0.5rem 0.9rem;
-    gap: 0.45rem;
+  .mobile-gate {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(ellipse at 50% 42%, var(--desk-1) 0%, var(--desk-2) 62%, var(--desk-3) 100%);
   }
 
-  .desk-chapters {
-    gap: 0.85rem;
-  }
-
-  .book-3d {
-    --page-w: 88vw;
-    --page-h: min(74vh, 600px);
-    width: var(--page-w);
-  }
-
-  .book-desk-shadow {
-    left: -4px !important;
-  }
-
-  .book-board--left,
-  .book-stack--left,
-  .book-spine-center {
-    display: none;
-  }
-
-  .book-board--right {
-    left: -6px;
-    right: -6px;
-    width: auto;
-    border-radius: 6px;
-  }
-
-  .book-leaf {
-    left: 0;
+  .mobile-gate-card {
     width: 100%;
+    max-width: 360px;
+    background: var(--paper);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem 1.65rem 1.75rem;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(15, 20, 35, 0.16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .mobile-gate-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-gate-pill {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--c-red);
+    background: rgba(234, 67, 53, 0.12);
+    padding: 0.24rem 0.68rem;
+    border-radius: 999px;
+    margin-bottom: 0.8rem;
+  }
+
+  .mobile-gate-title {
+    font-family: var(--display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+
+  .mobile-gate-text {
+    font-size: 0.9rem;
+    color: var(--fg2);
+    line-height: 1.6;
+    margin-bottom: 1.35rem;
+  }
+
+  .mobile-gate-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.25rem;
+    padding-top: 1rem;
+    width: 100%;
+    border-top: 1px solid var(--border);
   }
 }

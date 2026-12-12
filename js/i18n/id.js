@@ -95,5 +95,9 @@ window.TRANSLATIONS.id = {
   btn_copy_email: "Salin Email",
   btn_copied:     "Tersalin!",
 
+  mobile_badge: "Khusus Desktop",
+  mobile_title: "Belum Mendukung Layar HP",
+  mobile_body:  "Portfolio buku 3D interaktif ini dirancang khusus untuk layar desktop. Silakan buka lewat laptop atau komputer untuk pengalaman penuh.",
+
   footer_right: "HTML, CSS & Matcha."
 };
