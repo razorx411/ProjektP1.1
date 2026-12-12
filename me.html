@@ -98,7 +98,7 @@
               <div class="page-scroll">
                 <div class="page-running-head">
                   <span data-i18n="sidebar_about">About</span>
-                  <span>@razorx411</span>
+                  <span id="profileHandle">@razorx411</span>
                 </div>
 
                 <div class="profile-row">
@@ -106,30 +106,30 @@
                     <img src="assets/images/avatar.jpg" alt="Hafid Fathurrohman">
                   </div>
                   <div>
-                    <h2 class="profile-name">Hafid Fathurrohman</h2>
-                    <p class="profile-sub" data-i18n="profile_role">Information Systems · UPN Veteran Jatim</p>
+                    <h2 class="profile-name" id="profileName">Hafid Fathurrohman</h2>
+                    <p class="profile-sub" id="profileRole" data-i18n="profile_role">Information Systems · UPN Veteran Jatim</p>
                   </div>
                 </div>
 
-                <p class="page-text" data-i18n="about_bio_short">Undergraduate student at UPN Veteran Jawa Timur. I like
+                <p class="page-text" id="profileBio" data-i18n="about_bio_short">Undergraduate student at UPN Veteran Jawa Timur. I like
                   poking around web apps, small games, Linux servers, and databases to see how pieces fit together.</p>
 
                 <div class="info-table">
                   <div class="info-row">
                     <span class="info-k" data-i18n="meta_loc">Based in</span>
-                    <span>Surabaya, East Java</span>
+                    <span id="profileLocation">Surabaya, East Java</span>
                   </div>
                   <div class="info-row">
                     <span class="info-k" data-i18n="meta_open">Open to</span>
-                    <span data-i18n="meta_open_v">Internships &amp; Collabs</span>
+                    <span id="profileOpen" data-i18n="meta_open_v">Internships &amp; Collabs</span>
                   </div>
                 </div>
 
                 <div class="inline-links">
-                  <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
-                  <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener"
+                  <a href="https://github.com/razorx411" id="profileGithub" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
+                  <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" id="profileLinkedin" target="_blank" rel="noopener"
                     class="text-link">LinkedIn ↗</a>
-                  <button type="button" class="text-link" id="copyEmailBtn" data-email="hello@razorcode.xyz"
+                  <button type="button" class="text-link" id="copyEmailBtn" data-email="hafid16206@gmail.com"
                     data-i18n="btn_copy_email">Copy Email</button>
                 </div>
 
@@ -169,38 +169,7 @@
                   <span data-i18n="heading_featured">Selected Works</span>
                   <span>I</span>
                 </div>
-
-                <article class="work-entry">
-                  <div class="work-head">
-                    <h3 class="work-title">AksaraLoka</h3>
-                    <span class="work-meta"><span data-i18n="proj_finished">Finished</span> · 2026</span>
-                  </div>
-                  <div class="work-frame work-frame--loka">
-                    <img src="assets/images/loka-logo.png" alt="AksaraLoka">
-                  </div>
-                  <p class="work-desc" data-i18n="akslok_desc">A web project for reading and practicing Indonesian
-                    regional scripts. Built with vanilla PHP, MySQL, and JavaScript so it stays fast and easy to host
-                    anywhere.</p>
-                  <div class="work-foot">
-                    <span class="work-stack-line">HTML · CSS · JavaScript · PHP · MySQL</span>
-                    <a href="https://github.com/razorx411/AksaraLoka" target="_blank" rel="noopener" class="text-link"
-                      data-i18n="p_view">View Repo →</a>
-                  </div>
-                </article>
-
-                <article class="work-entry">
-                  <div class="work-head">
-                    <h3 class="work-title">ChikaAI</h3>
-                    <span class="work-meta"><span data-i18n="proj_ongoing">In Progress</span> · 2024–</span>
-                  </div>
-                  <p class="work-desc" data-i18n="chika_desc">Personal sandbox in Python for testing chat interfaces,
-                    prompt pipelines, and hooking language models into small everyday tools.</p>
-                  <div class="work-foot">
-                    <span class="work-stack-line">Python · NLP · Prompt Pipelines</span>
-                    <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link"
-                      data-i18n="p_github">GitHub →</a>
-                  </div>
-                </article>
+                <div id="worksPageOne"></div>
               </div>
               <div class="page-folio">
                 <span data-i18n="folio_next_hint">Turn page →</span>
@@ -217,24 +186,7 @@
                   <span data-i18n="heading_more_works">More Works &amp; Stack</span>
                   <span>II</span>
                 </div>
-
-                <article class="work-entry">
-                  <div class="work-head">
-                    <h3 class="work-title">NoteBeans</h3>
-                    <span class="work-meta"><span data-i18n="proj_finished">Finished</span> · 2024</span>
-                  </div>
-                  <div class="work-frame work-frame--notebeans">
-                    <img src="assets/images/notebeans-logo.jpg" alt="NoteBeans">
-                  </div>
-                  <p class="work-desc" data-i18n="notebeans_desc">A lightweight desktop to-do app written in Java and
-                    JavaFX. Built as an OOP assignment and kept around because it starts fast and stays out of the way.
-                  </p>
-                  <div class="work-foot">
-                    <span class="work-stack-line">Java · JavaFX · OOP</span>
-                    <a href="https://github.com/razorx411/NoteBeans" target="_blank" rel="noopener" class="text-link"
-                      data-i18n="p_view">View Repo →</a>
-                  </div>
-                </article>
+                <div id="worksPageTwo"></div>
 
                 <div class="page-running-head" style="margin-top:0.2rem;">
                   <span data-i18n="stack_heading">Tools &amp; Curiosity</span>
@@ -274,38 +226,7 @@
                 </div>
                 <p class="page-lead" data-i18n="blog_sub">Notes on building things, learning in public, and mistakes
                   worth remembering.</p>
-
-                <article class="note-item">
-                  <p class="note-meta" data-i18n="tag_dev">Dev · 6 min</p>
-                  <h3 class="note-title" data-i18n="blog1">What I learned building AksaraLoka from scratch</h3>
-                  <p class="note-exc" data-i18n="blog1_exc">Building a site for Indonesian regional scripts taught me
-                    way more about scope creep and shipping than any class project.</p>
-                  <button type="button" class="text-link" data-article="0" data-i18n="blog_read">Read →</button>
-                </article>
-
-                <article class="note-item">
-                  <p class="note-meta" data-i18n="tag_ops">DevOps · 8 min</p>
-                  <h3 class="note-title" data-i18n="blog2">Why I started learning DevOps early</h3>
-                  <p class="note-exc" data-i18n="blog2_exc">Most students wait until deployment week to touch Linux or
-                    Docker. Starting earlier saved me a lot of headaches.</p>
-                  <button type="button" class="text-link" data-article="1" data-i18n="blog_read">Read →</button>
-                </article>
-
-                <article class="note-item">
-                  <p class="note-meta" data-i18n="tag_game">GameDev · 5 min</p>
-                  <h3 class="note-title" data-i18n="blog3">Game dev taught me to think in systems</h3>
-                  <p class="note-exc" data-i18n="blog3_exc">Game loops, state machines, and collision bugs turned out to
-                    be the best way to understand state and architecture.</p>
-                  <button type="button" class="text-link" data-article="2" data-i18n="blog_read">Read →</button>
-                </article>
-
-                <article class="note-item">
-                  <p class="note-meta" data-i18n="tag_db">Database · 7 min</p>
-                  <h3 class="note-title" data-i18n="blog4">Database design mistakes I made and how I fixed them</h3>
-                  <p class="note-exc" data-i18n="blog4_exc">I skipped normalization, named columns on a whim, and forgot
-                    indexes until queries crawled. Here is what I changed.</p>
-                  <button type="button" class="text-link" data-article="3" data-i18n="blog_read">Read →</button>
-                </article>
+                <div id="articlesContainer"></div>
               </div>
               <div class="page-folio">
                 <span data-i18n="folio_next_hint">Turn page →</span>
@@ -370,7 +291,7 @@
                     <p class="speech-1" data-i18n="support_line1">a-.. ano.. e-ehem.. (〃▽〃)</p>
                     <p class="speech-2" data-i18n="support_line2">if you have spare change.. c-can you treat me a
                       matcha..? &gt;_&lt;</p>
-                    <a href="https://ko-fi.com/hafidfathurrohman" target="_blank" rel="noopener"
+                    <a href="https://ko-fi.com/hafidfathurrohman" id="kofiLink" target="_blank" rel="noopener"
                       class="btn-book btn-book--accent" data-i18n="support_btn">buy me a matcha</a>
                     <p class="speech-disc" data-i18n="support_disc">100% optional. No pressure.</p>
                   </div>
@@ -474,10 +395,46 @@
           <li data-i18n="info_h3">Click any article on page 04 to read it across pages 05–06.</li>
         </ul>
       </div>
+
+      <div style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+        <a href="admin.html" class="text-link">Manage Content (CRUD) →</a>
+      </div>
     </div>
   </div>
 
-  <script src="js/i18n.js"></script>
+  <!-- WIP Welcome Popup (Animated, shown on first entry) -->
+  <div class="info-modal-backdrop" id="wipModalBackdrop" aria-hidden="true">
+    <div class="info-modal wip-modal" id="wipModal" role="dialog" aria-modal="true" aria-labelledby="wipModalTitle">
+      <div class="wip-top-bar" aria-hidden="true"></div>
+      <div class="info-modal-head wip-stagger">
+        <div>
+          <span class="wip-pill">
+            <span class="wip-dot" aria-hidden="true"></span>
+            <span data-i18n="wip_badge">Work in Progress · v1.1</span>
+          </span>
+          <h2 class="info-modal-title" id="wipModalTitle" style="margin-top:0.5rem;" data-i18n="wip_title">Still Under Construction</h2>
+        </div>
+        <button type="button" class="info-close-btn" id="wipCloseBtn" aria-label="Close">×</button>
+      </div>
+      <p class="wip-text wip-stagger" data-i18n="wip_body">This interactive 3D book portfolio is actively being refined—some layouts, animations, projects, and writings are still evolving. Feel free to explore and flip around!</p>
+
+      <div class="wip-report wip-stagger">
+        <span class="wip-report-label" data-i18n="wip_report_label">Found an issue or have feedback? Report to:</span>
+        <div class="wip-report-row">
+          <a href="mailto:hafid16206@gmail.com?subject=Portfolio%20Feedback" class="wip-email-link">hafid16206@gmail.com</a>
+          <button type="button" class="text-link" id="wipCopyEmailBtn" data-email="hafid16206@gmail.com" data-i18n="btn_copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="wip-actions wip-stagger">
+        <button type="button" class="btn-book btn-book--accent" id="wipContinueBtn" data-i18n="wip_btn">Got it, continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n/en.js"></script>
+  <script src="js/i18n/id.js"></script>
+  <script src="js/content-store.js"></script>
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/main.js"></script>
 </body>

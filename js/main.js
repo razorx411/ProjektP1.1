@@ -31,11 +31,119 @@
 
   let currentArticleIdx = 0;
 
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getStoreData() {
+    return window.ContentStore ? window.ContentStore.load() : { profile: {}, works: [], articles: [] };
+  }
+
+  function renderWorkCard(w, t) {
+    const isId = currentLang === "id";
+    const statusLabel = w.status === "In Progress"
+      ? (t.proj_ongoing || "In Progress")
+      : (t.proj_finished || "Finished");
+    const desc = (isId ? w.desc_id : w.desc_en) || w.desc_en || "";
+    const linkLabel = w.repoUrl && w.repoUrl.includes("/" + w.title)
+      ? (t.p_view || "View Repo →")
+      : (t.p_view || "View →");
+
+    let frameHtml = "";
+    if (w.image) {
+      const cls = w.frameStyle === "loka"
+        ? "work-frame work-frame--loka"
+        : w.frameStyle === "notebeans"
+          ? "work-frame work-frame--notebeans"
+          : "work-frame";
+      frameHtml = '<div class="' + cls + '"><img src="' + escapeHtml(w.image) + '" alt="' + escapeHtml(w.title) + '"></div>';
+    }
+
+    const linkHtml = w.repoUrl
+      ? '<a href="' + escapeHtml(w.repoUrl) + '" target="_blank" rel="noopener" class="text-link">' + escapeHtml(linkLabel) + '</a>'
+      : "";
+
+    return (
+      '<article class="work-entry">' +
+        '<div class="work-head">' +
+          '<h3 class="work-title">' + escapeHtml(w.title) + '</h3>' +
+          '<span class="work-meta">' + escapeHtml(statusLabel) + (w.year ? ' · ' + escapeHtml(w.year) : '') + '</span>' +
+        '</div>' +
+        frameHtml +
+        '<p class="work-desc">' + escapeHtml(desc) + '</p>' +
+        '<div class="work-foot">' +
+          '<span class="work-stack-line">' + escapeHtml(w.stack) + '</span>' +
+          linkHtml +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function renderDynamicContent() {
+    const store = getStoreData();
+    const t = (window.TRANSLATIONS && window.TRANSLATIONS[currentLang]) || {};
+    const isId = currentLang === "id";
+
+    /* Profile */
+    const p = store.profile || {};
+    const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+    setText("profileHandle", p.handle);
+    setText("profileName", p.name);
+    setText("profileRole", isId ? (p.role_id || p.role_en) : p.role_en);
+    setText("profileBio", isId ? (p.bio_id || p.bio_en) : p.bio_en);
+    setText("profileLocation", p.location);
+    setText("profileOpen", isId ? (p.open_id || p.open_en) : p.open_en);
+
+    const gh = document.getElementById("profileGithub");
+    if (gh && p.github) gh.href = p.github;
+    const li = document.getElementById("profileLinkedin");
+    if (li && p.linkedin) li.href = p.linkedin;
+    const kofi = document.getElementById("kofiLink");
+    if (kofi && p.kofi) kofi.href = p.kofi;
+    const emailBtn = document.getElementById("copyEmailBtn");
+    if (emailBtn && p.email) emailBtn.dataset.email = p.email;
+
+    /* Works split cleanly across Page 02 (first 2) and Page 03 (remaining) */
+    const works = store.works || [];
+    const w1 = document.getElementById("worksPageOne");
+    const w2 = document.getElementById("worksPageTwo");
+    if (w1) w1.innerHTML = works.slice(0, 2).map((w) => renderWorkCard(w, t)).join("");
+    if (w2) w2.innerHTML = works.slice(2, 4).map((w) => renderWorkCard(w, t)).join("");
+
+    /* Articles list on Page 04 */
+    const articles = store.articles || [];
+    const aWrap = document.getElementById("articlesContainer");
+    if (aWrap) {
+      const readTxt = t.blog_read || "Read →";
+      aWrap.innerHTML = articles.slice(0, 4).map((a, idx) => {
+        const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
+        const title = isId ? (a.title_id || a.title_en) : a.title_en;
+        const exc = isId ? (a.excerpt_id || a.excerpt_en) : a.excerpt_en;
+        return (
+          '<article class="note-item">' +
+            '<p class="note-meta">' + escapeHtml(topic) + '</p>' +
+            '<h3 class="note-title">' + escapeHtml(title) + '</h3>' +
+            '<p class="note-exc">' + escapeHtml(exc) + '</p>' +
+            '<button type="button" class="text-link" data-article="' + idx + '">' + escapeHtml(readTxt) + '</button>' +
+          '</article>'
+        );
+      }).join("");
+    }
+
+    renderArticle(currentArticleIdx);
+  }
+
   function renderArticle(idx) {
-    const list = window.ARTICLES;
-    if (!list || !list.length) return;
+    const store = getStoreData();
+    const list = store.articles || [];
+    if (!list.length) return;
     currentArticleIdx = Math.max(0, Math.min(list.length - 1, idx));
-    const entry = list[currentArticleIdx][currentLang] || list[currentArticleIdx].en;
+    const a = list[currentArticleIdx];
+    const isId = currentLang === "id";
 
     const topicEl = document.getElementById("essayTopic");
     const topicRightEl = document.getElementById("essayTopicRight");
@@ -43,11 +151,16 @@
     const leftEl = document.getElementById("essayBodyLeft");
     const rightEl = document.getElementById("essayBodyRight");
 
-    if (topicEl) topicEl.textContent = entry.topic;
-    if (topicRightEl) topicRightEl.textContent = entry.topic;
-    if (titleEl) titleEl.textContent = entry.title;
-    if (leftEl) leftEl.innerHTML = entry.leftHtml || "";
-    if (rightEl) rightEl.innerHTML = entry.rightHtml || "";
+    const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
+    const title = isId ? (a.title_id || a.title_en) : a.title_en;
+    const leftHtml = isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en;
+    const rightHtml = isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en;
+
+    if (topicEl) topicEl.textContent = topic || "";
+    if (topicRightEl) topicRightEl.textContent = topic || "";
+    if (titleEl) titleEl.textContent = title || "";
+    if (leftEl) leftEl.innerHTML = leftHtml || "";
+    if (rightEl) rightEl.innerHTML = rightHtml || "";
   }
 
   function applyLang(lang) {
@@ -68,7 +181,7 @@
 
     document.documentElement.lang = lang;
     updateThemeButtonLabel();
-    renderArticle(currentArticleIdx);
+    renderDynamicContent();
     if (window.BookEngine) window.BookEngine.refreshCounter();
   }
 
@@ -671,146 +784,58 @@
     document.addEventListener("pointercancel", up);
   }
 
-  /* ── YOUTUBE LO-FI PLAYER (Video ID: 5uTpr08WZT4) ── */
+  /* ── LOCAL LO-FI AUDIO PLAYER (assets/audio/) ── */
 
-  const LOFI_VIDEO_ID = "5uTpr08WZT4";
+  const LOFI_AUDIO_SRC = "assets/audio/Moavii - Warm Cup of Coffe (freetouse.com).mp3";
 
   function initLofiToggle() {
     const btn = document.getElementById("lofiToggle");
     if (!btn) return;
     const label = btn.querySelector(".lofi-label");
+    const gsap = window.gsap;
 
-    let ytPlayer = null;
-    let ytReady = false;
-    let ytLoading = false;
-    let wantedPlay = false;
+    const audio = new Audio(LOFI_AUDIO_SRC);
+    audio.loop = true;
+    audio.preload = "metadata";
+    audio.volume = 0;
+
     let isPlaying = false;
 
-    const syncUI = (state) => {
-      /* state: "off" | "loading" | "on" */
-      isPlaying = state === "on";
-      btn.classList.toggle("is-playing", state === "on");
-      btn.setAttribute("aria-pressed", String(state === "on"));
-      if (!label) return;
-      if (state === "loading") label.textContent = "Lo-fi: ...";
-      else if (state === "on") label.textContent = "Lo-fi: On";
-      else label.textContent = "Lo-fi: Off";
+    const syncUI = (on) => {
+      isPlaying = on;
+      btn.classList.toggle("is-playing", on);
+      btn.setAttribute("aria-pressed", String(on));
+      if (label) label.textContent = on ? "Lo-fi: On" : "Lo-fi: Off";
     };
 
-    function createHiddenMount() {
-      let host = document.getElementById("ytLofiHost");
-      if (!host) {
-        host = document.createElement("div");
-        host.id = "ytLofiHost";
-        host.setAttribute("aria-hidden", "true");
-        host.style.cssText = "position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;opacity:0;pointer-events:none;";
-        const inner = document.createElement("div");
-        inner.id = "ytLofiPlayer";
-        host.appendChild(inner);
-        document.body.appendChild(host);
-      }
-      return "ytLofiPlayer";
-    }
-
-    function mountPlayer() {
-      const mountId = createHiddenMount();
-      const playerVars = {
-        autoplay: 0,
-        controls: 0,
-        disablekb: 1,
-        fs: 0,
-        iv_load_policy: 3,
-        modestbranding: 1,
-        playsinline: 1,
-        rel: 0,
-        loop: 1,
-        playlist: LOFI_VIDEO_ID
-      };
-      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-        playerVars.origin = window.location.origin;
-      }
-
-      ytPlayer = new window.YT.Player(mountId, {
-        height: "1",
-        width: "1",
-        videoId: LOFI_VIDEO_ID,
-        playerVars,
-        events: {
-          onReady: (e) => {
-            ytReady = true;
-            ytLoading = false;
-            e.target.setVolume(48);
-            if (wantedPlay) {
-              e.target.playVideo();
-            }
-          },
-          onStateChange: (e) => {
-            if (e.data === window.YT.PlayerState.PLAYING) {
-              syncUI("on");
-            } else if (e.data === window.YT.PlayerState.PAUSED) {
-              syncUI("off");
-            } else if (e.data === window.YT.PlayerState.ENDED) {
-              if (wantedPlay) e.target.playVideo();
-            }
-          },
-          onError: () => {
-            wantedPlay = false;
-            ytLoading = false;
-            syncUI("off");
-          }
+    btn.addEventListener("click", async () => {
+      if (isPlaying) {
+        syncUI(false);
+        if (gsap) {
+          gsap.to(audio, {
+            volume: 0,
+            duration: 0.35,
+            ease: "power2.out",
+            overwrite: "auto",
+            onComplete: () => { if (!isPlaying) audio.pause(); }
+          });
+        } else {
+          audio.pause();
+          audio.volume = 0;
         }
-      });
-    }
-
-    function loadYouTubeAPI() {
-      if (ytLoading || ytReady) return;
-      ytLoading = true;
-
-      if (window.YT && window.YT.Player) {
-        mountPlayer();
         return;
       }
 
-      const prevReady = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => {
-        if (typeof prevReady === "function") prevReady();
-        mountPlayer();
-      };
-
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      tag.async = true;
-      tag.onerror = () => {
-        ytLoading = false;
-        wantedPlay = false;
-        syncUI("off");
-      };
-      document.head.appendChild(tag);
-    }
-
-    btn.addEventListener("click", () => {
-      if (isPlaying || wantedPlay) {
-        wantedPlay = false;
-        if (ytPlayer && ytReady) {
-          try { ytPlayer.pauseVideo(); } catch { /* ignore */ }
+      try {
+        await audio.play();
+        syncUI(true);
+        if (gsap) {
+          gsap.to(audio, { volume: 0.42, duration: 0.55, ease: "power2.out", overwrite: "auto" });
+        } else {
+          audio.volume = 0.42;
         }
-        syncUI("off");
-        return;
-      }
-
-      wantedPlay = true;
-      if (ytPlayer && ytReady) {
-        syncUI("loading");
-        try {
-          ytPlayer.setVolume(48);
-          ytPlayer.playVideo();
-        } catch {
-          wantedPlay = false;
-          syncUI("off");
-        }
-      } else {
-        syncUI("loading");
-        loadYouTubeAPI();
+      } catch {
+        syncUI(false);
       }
     });
   }
@@ -941,11 +966,97 @@
     });
   }
 
+  /* ── WIP WELCOME POPUP (Animated GSAP entrance, shown once per session) ── */
+
+  function initWipModal() {
+    if (safeGetSession("wipDismissed") === "1") return;
+    const backdrop = document.getElementById("wipModalBackdrop");
+    const modal = document.getElementById("wipModal");
+    const closeBtn = document.getElementById("wipCloseBtn");
+    const contBtn = document.getElementById("wipContinueBtn");
+    const copyBtn = document.getElementById("wipCopyEmailBtn");
+    if (!backdrop || !modal) return;
+
+    const gsap = window.gsap;
+    const staggers = modal.querySelectorAll(".wip-stagger");
+    let isOpen = true;
+
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden", "false");
+
+    if (gsap) {
+      const tl = gsap.timeline();
+      tl.to(backdrop, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
+      tl.fromTo(
+        modal,
+        { opacity: 0, scale: 0.86, y: 26, rotationX: -12 },
+        { opacity: 1, scale: 1, y: 0, rotationX: 0, duration: 0.52, ease: "back.out(1.7)" },
+        0.04
+      );
+      if (staggers.length) {
+        tl.fromTo(
+          staggers,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.38, stagger: 0.075, ease: "power3.out" },
+          0.18
+        );
+      }
+    } else {
+      backdrop.style.opacity = "1";
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const email = copyBtn.dataset.email || "hafid16206@gmail.com";
+        const t = (window.TRANSLATIONS && window.TRANSLATIONS[currentLang]) || {};
+        try {
+          await navigator.clipboard.writeText(email);
+          copyBtn.textContent = t.btn_copied || "Copied!";
+          setTimeout(() => {
+            const cur = (window.TRANSLATIONS && window.TRANSLATIONS[currentLang]) || {};
+            copyBtn.textContent = cur.btn_copy || "Copy";
+          }, 1600);
+        } catch {
+          window.location.href = "mailto:" + email;
+        }
+      });
+    }
+
+    function dismiss() {
+      if (!isOpen) return;
+      isOpen = false;
+      safeSetSession("wipDismissed", "1");
+      backdrop.setAttribute("aria-hidden", "true");
+      if (gsap) {
+        gsap.to(modal, { opacity: 0, scale: 0.9, y: 16, rotationX: 8, duration: 0.24, ease: "power2.in" });
+        gsap.to(backdrop, {
+          opacity: 0,
+          duration: 0.26,
+          ease: "power2.in",
+          onComplete: () => backdrop.classList.remove("is-open")
+        });
+      } else {
+        backdrop.style.opacity = "0";
+        backdrop.classList.remove("is-open");
+      }
+    }
+
+    if (closeBtn) closeBtn.addEventListener("click", dismiss);
+    if (contBtn) contBtn.addEventListener("click", dismiss);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) dismiss();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen) dismiss();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initThemeAndLang();
     initChapterNav();
     initControlsBubble();
     initInfoModal();
+    initWipModal();
     initBookEngine();
     initClickFeedback();
     initCopyEmail();

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Studio — Hafid Fathurrohman</title>
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="is-locked">
+
+  <!-- LOGIN GATE (Owner Access Only) -->
+  <div class="login-gate" id="loginGate">
+    <div class="login-card" id="loginCard">
+      <div class="login-head">
+        <img src="assets/icons/favicon.png" alt="" class="login-logo" aria-hidden="true" />
+        <div>
+          <h2>Content Studio</h2>
+          <p class="login-sub">Owner access only</p>
+        </div>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field" style="margin-bottom:0.85rem;">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" name="username" autocomplete="username" placeholder="hafid" required />
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" name="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button type="submit" class="btn btn--primary login-submit" id="loginSubmitBtn">Sign In →</button>
+      </form>
+
+      <div class="login-foot">
+        <a href="me.html" class="login-back">← Back to Book</a>
+        <span class="login-mode" id="loginMode">Vercel Auth</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="studio-wrap" id="studioWrap">
+  <header class="studio-header">
+    <div class="studio-brand">
+      <a href="me.html" class="btn">← Back to Book</a>
+      <h1>Content Studio</h1>
+      <span class="studio-ver">v1.1 CRUD</span>
+    </div>
+
+    <div class="studio-actions">
+      <button type="button" class="btn btn--green" id="exportJsBtn" title="Download js/content-store.js for GitHub Pages">Export JS</button>
+      <button type="button" class="btn" id="exportJsonBtn">Export JSON</button>
+      <label class="btn" style="cursor:pointer;">
+        Import JSON
+        <input type="file" id="importJsonInput" accept="application/json" hidden />
+      </label>
+      <button type="button" class="btn btn--danger" id="resetBtn">Reset Default</button>
+      <button type="button" class="btn" id="themeBtn">Dark</button>
+      <button type="button" class="btn btn--danger" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="studio-main">
+
+    <div class="hint-box">
+      <strong>Cara kerja:</strong> Semua perubahan langsung tersimpan di browser dan tampil live di <a href="me.html" style="color:var(--blue);text-decoration:underline;">me.html</a>. Jika ingin publish permanen ke Vercel / GitHub, klik <strong>Export JS</strong> lalu timpa file <code>js/content-store.js</code>.
+    </div>
+
+    <nav class="studio-tabs" role="tablist">
+      <button type="button" class="studio-tab is-active" data-tab="works">Works (<span id="countWorks">0</span>)</button>
+      <button type="button" class="studio-tab" data-tab="articles">Articles (<span id="countArticles">0</span>)</button>
+      <button type="button" class="studio-tab" data-tab="profile">Profile &amp; Links</button>
+    </nav>
+
+    <!-- WORKS PANEL -->
+    <section class="tab-panel is-active" id="panel-works">
+      <div class="panel-head">
+        <h2>Projects / Works</h2>
+        <button type="button" class="btn btn--primary" id="addWorkBtn">+ Add Work</button>
+      </div>
+      <div class="item-list" id="worksList"></div>
+    </section>
+
+    <!-- ARTICLES PANEL -->
+    <section class="tab-panel" id="panel-articles">
+      <div class="panel-head">
+        <h2>Articles &amp; 2-Page Essays</h2>
+        <button type="button" class="btn btn--primary" id="addArticleBtn">+ Add Article</button>
+      </div>
+      <div class="item-list" id="articlesList"></div>
+    </section>
+
+    <!-- PROFILE PANEL -->
+    <section class="tab-panel" id="panel-profile">
+      <div class="panel-head">
+        <h2>Profile &amp; Social Links</h2>
+      </div>
+      <form class="card" id="profileForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="p_name">Full Name</label>
+            <input type="text" id="p_name" required />
+          </div>
+          <div class="field">
+            <label for="p_handle">Handle</label>
+            <input type="text" id="p_handle" />
+          </div>
+          <div class="field">
+            <label for="p_role_en">Role (EN)</label>
+            <input type="text" id="p_role_en" />
+          </div>
+          <div class="field">
+            <label for="p_role_id">Role (ID)</label>
+            <input type="text" id="p_role_id" />
+          </div>
+          <div class="field field--full">
+            <label for="p_bio_en">Bio (EN)</label>
+            <textarea id="p_bio_en"></textarea>
+          </div>
+          <div class="field field--full">
+            <label for="p_bio_id">Bio (ID)</label>
+            <textarea id="p_bio_id"></textarea>
+          </div>
+          <div class="field">
+            <label for="p_location">Location</label>
+            <input type="text" id="p_location" />
+          </div>
+          <div class="field">
+            <label for="p_email">Email</label>
+            <input type="email" id="p_email" />
+          </div>
+          <div class="field">
+            <label for="p_open_en">Open To (EN)</label>
+            <input type="text" id="p_open_en" />
+          </div>
+          <div class="field">
+            <label for="p_open_id">Open To (ID)</label>
+            <input type="text" id="p_open_id" />
+          </div>
+          <div class="field">
+            <label for="p_github">GitHub URL</label>
+            <input type="url" id="p_github" />
+          </div>
+          <div class="field">
+            <label for="p_linkedin">LinkedIn URL</label>
+            <input type="url" id="p_linkedin" />
+          </div>
+          <div class="field field--full">
+            <label for="p_kofi">Ko-fi / Support URL</label>
+            <input type="url" id="p_kofi" />
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn--primary">Save Profile</button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+  </div>
+
+  <!-- WORK MODAL -->
+  <div class="modal-backdrop" id="workModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="workModalTitle">Add Work</h3>
+        <button type="button" class="btn" data-close-modal="workModal">×</button>
+      </div>
+      <form id="workForm">
+        <input type="hidden" id="w_idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="w_title">Project Title</label>
+            <input type="text" id="w_title" required />
+          </div>
+          <div class="field">
+            <label for="w_status">Status</label>
+            <select id="w_status">
+              <option value="Finished">Finished</option>
+              <option value="In Progress">In Progress</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="w_year">Year</label>
+            <input type="text" id="w_year" placeholder="2026" />
+          </div>
+          <div class="field">
+            <label for="w_stack">Tech Stack (inline text)</label>
+            <input type="text" id="w_stack" placeholder="HTML · CSS · JS" />
+          </div>
+          <div class="field field--full">
+            <label for="w_repo">Repo / Demo URL</label>
+            <input type="url" id="w_repo" placeholder="https://github.com/..." />
+          </div>
+          <div class="field">
+            <label for="w_image">Image Path (or upload right →)</label>
+            <input type="text" id="w_image" placeholder="assets/images/..." />
+          </div>
+          <div class="field">
+            <label for="w_upload">Upload Image (optional)</label>
+            <input type="file" id="w_upload" accept="image/*" />
+          </div>
+          <div class="field field--full">
+            <label for="w_desc_en">Description (EN)</label>
+            <textarea id="w_desc_en" required></textarea>
+          </div>
+          <div class="field field--full">
+            <label for="w_desc_id">Description (ID)</label>
+            <textarea id="w_desc_id" required></textarea>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="button" class="btn" data-close-modal="workModal">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Work</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ARTICLE MODAL -->
+  <div class="modal-backdrop" id="articleModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="articleModalTitle">Add Article</h3>
+        <button type="button" class="btn" data-close-modal="articleModal">×</button>
+      </div>
+      <form id="articleForm">
+        <input type="hidden" id="a_idx" value="-1" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="a_topic_en">Topic &amp; Read Time (EN)</label>
+            <input type="text" id="a_topic_en" placeholder="Dev · 5 min" required />
+          </div>
+          <div class="field">
+            <label for="a_topic_id">Topik &amp; Durasi (ID)</label>
+            <input type="text" id="a_topic_id" placeholder="Dev · 5 mnt" required />
+          </div>
+          <div class="field">
+            <label for="a_title_en">Title (EN)</label>
+            <input type="text" id="a_title_en" required />
+          </div>
+          <div class="field">
+            <label for="a_title_id">Judul (ID)</label>
+            <input type="text" id="a_title_id" required />
+          </div>
+          <div class="field">
+            <label for="a_exc_en">Excerpt (EN)</label>
+            <textarea id="a_exc_en" required></textarea>
+          </div>
+          <div class="field">
+            <label for="a_exc_id">Ringkasan (ID)</label>
+            <textarea id="a_exc_id" required></textarea>
+          </div>
+          <div class="field">
+            <label for="a_left_en">Page 05 Left HTML (EN)</label>
+            <textarea id="a_left_en" class="code-area" placeholder="<p>First paragraph...</p>"></textarea>
+          </div>
+          <div class="field">
+            <label for="a_right_en">Page 06 Right HTML (EN)</label>
+            <textarea id="a_right_en" class="code-area" placeholder="<p>Continuation...</p>"></textarea>
+          </div>
+          <div class="field">
+            <label for="a_left_id">Halaman 05 Kiri HTML (ID)</label>
+            <textarea id="a_left_id" class="code-area" placeholder="<p>Paragraf pertama...</p>"></textarea>
+          </div>
+          <div class="field">
+            <label for="a_right_id">Halaman 06 Kanan HTML (ID)</label>
+            <textarea id="a_right_id" class="code-area" placeholder="<p>Lanjutan...</p>"></textarea>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="button" class="btn" data-close-modal="articleModal">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save Article</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+
+  <script src="js/content-store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
