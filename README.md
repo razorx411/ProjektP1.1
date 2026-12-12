@@ -13,6 +13,7 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
 <p align="center">
   <a href="./assets/vid/test1.mp4">
     <img src="./assets/images/test1.png" alt="3D Book Portfolio Preview" width="100%" />
+    <p>Preview based on 1.1.02v BETA</p>
   </a>
 </p>
 
