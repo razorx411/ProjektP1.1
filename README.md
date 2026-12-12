@@ -1,4 +1,4 @@
-# Hafid Fathurrohman — 3D Book Portfolio
+# Hafid Fathurrohman — 3D Book Portfolio (WIP)
 
 An interactive personal portfolio designed as a physical 3D book resting on a desk, built with vanilla **HTML, CSS, JavaScript, and GSAP** — no frontend framework or build step required.
 
