@@ -64,6 +64,17 @@
           ? "work-frame work-frame--notebeans"
           : "work-frame";
       frameHtml = '<div class="' + cls + '"><img src="' + escapeHtml(w.image) + '" alt="' + escapeHtml(w.title) + '"></div>';
+    } else {
+      const slug = escapeHtml((w.id || w.title || "app").toLowerCase().replace(/\s+/g, "-"));
+      const stackFirst = escapeHtml((w.stack || "sandbox").split("·")[0].trim().toLowerCase());
+      frameHtml =
+        '<div class="work-frame work-frame--code" aria-hidden="true">' +
+          '<div class="work-code-preview">' +
+            '<div><span class="wc-dim">$</span> <span class="wc-accent">' + stackFirst + '</span> run ' + slug + '</div>' +
+            '<div><span class="wc-dim">&gt;</span> loading prompt pipeline &amp; local tools...</div>' +
+            '<div><span class="wc-ok">ready</span> <span class="wc-dim">· interactive sandbox active</span></div>' +
+          '</div>' +
+        '</div>';
     }
 
     const linkHtml = w.repoUrl
@@ -140,6 +151,23 @@
     renderArticle(currentArticleIdx);
   }
 
+  /* ── AUTO-FIT BOOK PAGES (Zero offside on EN/ID switch or any desktop height) ── */
+
+  function fitBookPages() {
+    const pages = document.querySelectorAll(".page-scroll");
+    pages.forEach((page) => {
+      page.style.setProperty("--page-scale", "1");
+      if (page.clientHeight <= 0) return;
+      let scale = 1;
+      let guard = 0;
+      while (page.scrollHeight > page.clientHeight + 1 && scale > 0.78 && guard < 12) {
+        scale = Number((scale - 0.025).toFixed(3));
+        page.style.setProperty("--page-scale", String(scale));
+        guard += 1;
+      }
+    });
+  }
+
   function renderArticle(idx) {
     const store = getStoreData();
     const list = store.articles || [];
@@ -164,6 +192,8 @@
     if (titleEl) titleEl.textContent = title || "";
     if (leftEl) leftEl.innerHTML = leftHtml || "";
     if (rightEl) rightEl.innerHTML = rightHtml || "";
+
+    requestAnimationFrame(fitBookPages);
   }
 
   function applyLang(lang) {
@@ -186,6 +216,16 @@
     updateThemeButtonLabel();
     renderDynamicContent();
     if (window.BookEngine) window.BookEngine.refreshCounter();
+    requestAnimationFrame(fitBookPages);
+  }
+
+  let fitResizeTimer = null;
+  window.addEventListener("resize", () => {
+    if (fitResizeTimer) clearTimeout(fitResizeTimer);
+    fitResizeTimer = setTimeout(fitBookPages, 120);
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(fitBookPages);
   }
 
   function initThemeAndLang() {
@@ -235,6 +275,13 @@
     const counter = document.getElementById("pageCounter");
     const prevBtn = document.getElementById("prevPageBtn");
     const nextBtn = document.getElementById("nextPageBtn");
+    const progressFill = document.getElementById("readingProgressFill");
+    const bookRibbon = document.getElementById("bookRibbon");
+    const ribbonGroup = document.getElementById("ribbonGroup");
+    const ribbonBodyPath = document.getElementById("ribbonBodyPath");
+    const ribbonShadePath = document.getElementById("ribbonShadePath");
+    const ribbonHighlightPath = document.getElementById("ribbonHighlightPath");
+    const coverSheen = document.getElementById("coverSheen");
     const maxSpread = 4;
 
     let currentSpread = 0;
@@ -243,6 +290,296 @@
 
     const isMobile = () => window.innerWidth <= 720;
     const isReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Matter.js Real Multi-Link Constraint Silk Ribbon Physics */
+    let isDraggingRibbon = false;
+    let swayRibbon = () => {};
+    let syncRibbonTuck = () => {};
+
+    if (bookRibbon && ribbonBodyPath && window.Matter && !isReduced()) {
+      const { Engine, World, Bodies, Body, Constraint } = window.Matter;
+      const engine = Engine.create({
+        positionIterations: 10,
+        velocityIterations: 8,
+        constraintIterations: 6
+      });
+      engine.gravity.x = 0;
+      engine.gravity.y = 1.25;
+
+      const BASE_X = 28;
+      const TOTAL_LEN = 758;
+      const SEGMENTS = 14;
+      const SEG_LEN = TOTAL_LEN / SEGMENTS;
+      const HW = 6.5;
+      const NOTCH = 14;
+
+      const nodes = [];
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const isTop = i === 0;
+        const body = Bodies.circle(BASE_X, i * SEG_LEN, 6, {
+          isStatic: isTop,
+          frictionAir: 0.048,
+          density: 0.0022,
+          collisionFilter: { mask: 0 }
+        });
+        nodes.push(body);
+        World.add(engine.world, body);
+
+        if (i > 0) {
+          World.add(
+            engine.world,
+            Constraint.create({
+              bodyA: nodes[i - 1],
+              bodyB: body,
+              length: SEG_LEN,
+              stiffness: 0.96,
+              damping: 0.08
+            })
+          );
+        }
+        /* Subtle skip-1 bending constraint for realistic satin cloth body */
+        if (i > 1) {
+          World.add(
+            engine.world,
+            Constraint.create({
+              bodyA: nodes[i - 2],
+              bodyB: body,
+              length: SEG_LEN * 2,
+              stiffness: 0.035,
+              damping: 0.06
+            })
+          );
+        }
+      }
+
+      let dragConstraint = null;
+      let rafId = null;
+      let lastTs = 0;
+      let stillFrames = 0;
+
+      function renderMatterRibbon() {
+        const leftPts = [];
+        const rightPts = [];
+        const midPts = [];
+
+        for (let i = 0; i < nodes.length; i++) {
+          const p = nodes[i].position;
+          const prev = nodes[Math.max(0, i - 1)].position;
+          const next = nodes[Math.min(nodes.length - 1, i + 1)].position;
+          let tx = next.x - prev.x;
+          let ty = next.y - prev.y;
+          const len = Math.hypot(tx, ty) || 1;
+          tx /= len;
+          ty /= len;
+
+          /* Perpendicular normal pointing right of downward tangent */
+          const nx = ty;
+          const ny = -tx;
+
+          leftPts.push({ x: p.x - nx * HW, y: p.y - ny * HW });
+          rightPts.push({ x: p.x + nx * HW, y: p.y + ny * HW });
+          midPts.push({ x: p.x, y: p.y });
+        }
+
+        /* Tip swallowtail notch aligned with final link tangent */
+        const tip = nodes[nodes.length - 1].position;
+        const beforeTip = nodes[nodes.length - 2].position;
+        let tdx = tip.x - beforeTip.x;
+        let tdy = tip.y - beforeTip.y;
+        const tlen = Math.hypot(tdx, tdy) || 1;
+        tdx /= tlen;
+        tdy /= tlen;
+        const notchX = (tip.x - tdx * NOTCH).toFixed(1);
+        const notchY = (tip.y - tdy * NOTCH).toFixed(1);
+
+        const buildSmoothSide = (pts, forwardDir) => {
+          const ordered = forwardDir ? pts : pts.slice().reverse();
+          let seg = "";
+          for (let i = 1; i < ordered.length - 1; i++) {
+            const mx = ((ordered[i].x + ordered[i + 1].x) * 0.5).toFixed(1);
+            const my = ((ordered[i].y + ordered[i + 1].y) * 0.5).toFixed(1);
+            seg += " Q " + ordered[i].x.toFixed(1) + "," + ordered[i].y.toFixed(1) + " " + mx + "," + my;
+          }
+          const last = ordered[ordered.length - 1];
+          seg += " L " + last.x.toFixed(1) + "," + last.y.toFixed(1);
+          return seg;
+        };
+
+        const bodyD =
+          "M " + leftPts[0].x.toFixed(1) + "," + leftPts[0].y.toFixed(1) +
+          buildSmoothSide(leftPts, true) +
+          " L " + notchX + "," + notchY +
+          " L " + rightPts[rightPts.length - 1].x.toFixed(1) + "," + rightPts[rightPts.length - 1].y.toFixed(1) +
+          buildSmoothSide(rightPts, false) +
+          " Z";
+
+        const hlPts = midPts.slice(0, -1).concat([{ x: Number(notchX), y: Number(notchY) }]);
+        const hlD =
+          "M " + hlPts[0].x.toFixed(1) + "," + hlPts[0].y.toFixed(1) +
+          buildSmoothSide(hlPts, true);
+
+        ribbonBodyPath.setAttribute("d", bodyD);
+        if (ribbonShadePath) ribbonShadePath.setAttribute("d", bodyD);
+        if (ribbonHighlightPath) ribbonHighlightPath.setAttribute("d", hlD);
+      }
+
+      function stepPhysics(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(20, Math.max(8, ts - lastTs));
+        lastTs = ts;
+
+        Engine.update(engine, dt);
+        renderMatterRibbon();
+
+        /* Pause loop cleanly when settled straight at rest (0% idle CPU) */
+        if (!isDraggingRibbon) {
+          let energy = 0;
+          for (let i = 1; i < nodes.length; i++) {
+            const v = nodes[i].velocity;
+            const driftX = Math.abs(nodes[i].position.x - BASE_X);
+            energy += Math.hypot(v.x, v.y) + driftX * 0.015;
+          }
+          if (energy < 0.08) stillFrames += 1;
+          else stillFrames = 0;
+
+          if (stillFrames > 45) {
+            rafId = null;
+            lastTs = 0;
+            stillFrames = 0;
+            return;
+          }
+        } else {
+          stillFrames = 0;
+        }
+
+        rafId = requestAnimationFrame(stepPhysics);
+      }
+
+      function wakePhysics() {
+        stillFrames = 0;
+        if (!rafId) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(stepPhysics);
+        }
+      }
+
+      let isTucked = true;
+      let tuckPin = null;
+
+      syncRibbonTuck = (spread) => {
+        const tucked = spread < maxSpread;
+        isTucked = tucked;
+        bookRibbon.classList.toggle("is-tucked", tucked);
+        if (ribbonGroup) {
+          if (tucked) ribbonGroup.setAttribute("clip-path", "url(#ribbonTuckClip)");
+          else ribbonGroup.removeAttribute("clip-path");
+        }
+
+        /* Release any active drag cleanly if user turns page mid-drag */
+        if (isDraggingRibbon && dragConstraint) {
+          isDraggingRibbon = false;
+          bookRibbon.classList.remove("is-dragging");
+          World.remove(engine.world, dragConstraint);
+          dragConstraint = null;
+        }
+
+        /* Hold node 13 at bottom edge via a soft Constraint (never corrupt mass via setStatic!) */
+        if (tucked && !tuckPin) {
+          tuckPin = Constraint.create({
+            pointA: { x: BASE_X, y: (SEGMENTS - 1) * SEG_LEN },
+            bodyB: nodes[SEGMENTS - 1],
+            length: 0,
+            stiffness: 0.85,
+            damping: 0.25
+          });
+          World.add(engine.world, tuckPin);
+        } else if (!tucked && tuckPin) {
+          World.remove(engine.world, tuckPin);
+          tuckPin = null;
+        }
+        wakePhysics();
+      };
+
+      swayRibbon = (forward) => {
+        if (isDraggingRibbon) return;
+        const dir = forward ? 1 : -1;
+        const startIdx = isTucked ? SEGMENTS : 4;
+        for (let i = startIdx; i < nodes.length; i++) {
+          const weight = (i / nodes.length) * (isTucked ? 0.0036 : 0.0024);
+          Body.applyForce(nodes[i], nodes[i].position, { x: dir * weight, y: 0 });
+        }
+        wakePhysics();
+      };
+
+      const toWorldPoint = (clientX, clientY) => {
+        const rect = bookRibbon.getBoundingClientRect();
+        const sx = rect.width ? 56 / rect.width : 1;
+        const sy = rect.height ? 760 / rect.height : 1;
+        const x = Math.max(-220, Math.min(280, (clientX - rect.left) * sx));
+        const minY = isTucked ? 720 : 20;
+        const maxY = isTucked ? 820 : 860;
+        const y = Math.max(minY, Math.min(maxY, (clientY - rect.top) * sy));
+        return { x, y };
+      };
+
+      ribbonBodyPath.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isDraggingRibbon = true;
+        bookRibbon.classList.add("is-dragging");
+
+        const pt = toWorldPoint(e.clientX, e.clientY);
+        /* Pick the nearest movable chain node along the silk ribbon */
+        const minNodeIdx = isTucked ? SEGMENTS : 2;
+        let nearest = nodes[nodes.length - 1];
+        let bestDist = Infinity;
+        for (let i = minNodeIdx; i < nodes.length; i++) {
+          const d = Math.hypot(nodes[i].position.x - pt.x, nodes[i].position.y - pt.y);
+          if (d < bestDist) {
+            bestDist = d;
+            nearest = nodes[i];
+          }
+        }
+
+        if (dragConstraint) World.remove(engine.world, dragConstraint);
+        dragConstraint = Constraint.create({
+          pointA: { x: pt.x, y: pt.y },
+          bodyB: nearest,
+          length: 0,
+          stiffness: 0.24,
+          damping: 0.14
+        });
+        World.add(engine.world, dragConstraint);
+        try { ribbonBodyPath.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+        wakePhysics();
+      });
+
+      ribbonBodyPath.addEventListener("pointermove", (e) => {
+        if (!isDraggingRibbon || !dragConstraint) return;
+        e.stopPropagation();
+        const pt = toWorldPoint(e.clientX, e.clientY);
+        dragConstraint.pointA.x = pt.x;
+        dragConstraint.pointA.y = pt.y;
+      });
+
+      const releaseRibbon = (e) => {
+        if (!isDraggingRibbon) return;
+        isDraggingRibbon = false;
+        bookRibbon.classList.remove("is-dragging");
+        if (dragConstraint) {
+          World.remove(engine.world, dragConstraint);
+          dragConstraint = null;
+        }
+        try {
+          if (e && e.pointerId !== undefined) ribbonBodyPath.releasePointerCapture(e.pointerId);
+        } catch { /* ignore */ }
+        wakePhysics();
+      };
+
+      ribbonBodyPath.addEventListener("pointerup", releaseRibbon);
+      ribbonBodyPath.addEventListener("pointercancel", releaseRibbon);
+      ribbonBodyPath.addEventListener("click", (e) => e.stopPropagation());
+    }
 
     function startFloat() {
       if (!gsap || isReduced() || isMobile()) return;
@@ -303,6 +640,20 @@
       });
 
       if (window.ChapterNav) window.ChapterNav.moveTo(currentSpread);
+
+      if (progressFill) {
+        const pct = Math.round((currentSpread / maxSpread) * 100);
+        if (gsap && !isReduced()) {
+          gsap.to(progressFill, {
+            width: pct + "%",
+            duration: 0.72,
+            ease: "power3.out",
+            overwrite: "auto"
+          });
+        } else {
+          progressFill.style.width = pct + "%";
+        }
+      }
     }
 
     function positionBook(spread, instant) {
@@ -351,6 +702,10 @@
       const forward = target > from;
       currentSpread = target;
 
+      if (coverSheen && target !== 0) coverSheen.style.opacity = "0";
+      if (target === maxSpread) syncRibbonTuck(target);
+      swayRibbon(forward);
+
       updateStacks(target);
       refreshCounter();
       positionBook(target, false);
@@ -379,6 +734,7 @@
       const tl = gsap.timeline({
         onComplete: () => {
           applyRestingZIndices(target);
+          syncRibbonTuck(target);
           book.classList.remove("is-flipping");
           book.classList.toggle("is-closed", target === 0);
           isFlipping = false;
@@ -436,28 +792,40 @@
       else leaf.style.transform = "rotateY(" + rot + "deg)";
     });
     applyRestingZIndices(startSpread);
+    syncRibbonTuck(startSpread);
     updateStacks(startSpread);
     positionBook(startSpread, true);
     refreshCounter();
 
-    /* Interactive 3D tilt ONLY when closed (Spread 0); locked steady once opened! */
+    /* Interactive 3D tilt + hardcover foil sheen ONLY when closed (Spread 0); locked steady once opened! */
     if (gsap && stage && !isReduced()) {
       const quickRotY = gsap.quickTo(book, "rotateY", { duration: 0.5, ease: "power2.out" });
       const quickRotX = gsap.quickTo(book, "rotateX", { duration: 0.5, ease: "power2.out" });
 
       stage.addEventListener("pointermove", (e) => {
-        if (isMobile() || isFlipping || currentSpread !== 0) return;
+        if (isMobile() || isFlipping || currentSpread !== 0 || isDraggingRibbon) return;
         const rect = stage.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
         quickRotY(-10 + nx * 16);
         quickRotX(6 - ny * 10);
+
+        if (coverSheen) {
+          const sx = Math.round(((nx + 1) / 2) * 100);
+          const sy = Math.round(((ny + 1) / 2) * 100);
+          const angle = Math.round(115 + nx * 24 - ny * 12);
+          coverSheen.style.setProperty("--sheen-x", sx + "%");
+          coverSheen.style.setProperty("--sheen-y", sy + "%");
+          coverSheen.style.setProperty("--sheen-angle", angle + "deg");
+          coverSheen.style.opacity = "1";
+        }
       });
 
       stage.addEventListener("pointerleave", () => {
         if (isMobile() || isFlipping || currentSpread !== 0) return;
         quickRotY(-10);
         quickRotX(6);
+        if (coverSheen) coverSheen.style.opacity = "0";
       });
     }
 
@@ -797,6 +1165,8 @@
 
   function initLofiToggle() {
     const btn = document.getElementById("lofiToggle");
+    const island = document.getElementById("nowPlayingIsland");
+    const stateIcon = document.getElementById("islandStateIcon");
     if (!btn) return;
     const label = btn.querySelector(".lofi-label");
     const gsap = window.gsap;
@@ -807,45 +1177,107 @@
     audio.volume = 0;
 
     let isPlaying = false;
+    let islandShown = false;
 
-    const syncUI = (on) => {
+    const setIslandDock = (show) => {
+      if (!island || show === islandShown) return;
+      islandShown = show;
+      island.setAttribute("aria-hidden", String(!show));
+      island.tabIndex = show ? 0 : -1;
+
+      if (gsap) {
+        gsap.killTweensOf(island);
+        if (show) {
+          island.classList.add("is-visible");
+          gsap.to(island, {
+            width: "auto",
+            paddingLeft: 5,
+            paddingRight: 10,
+            marginRight: 10,
+            opacity: 1,
+            duration: 0.46,
+            ease: "power3.out"
+          });
+        } else {
+          gsap.to(island, {
+            width: 0,
+            paddingLeft: 0,
+            paddingRight: 0,
+            marginRight: 0,
+            opacity: 0,
+            duration: 0.32,
+            ease: "power2.inOut",
+            onComplete: () => island.classList.remove("is-visible")
+          });
+        }
+      } else {
+        island.classList.toggle("is-visible", show);
+        island.style.width = show ? "auto" : "0px";
+        island.style.padding = show ? "0 10px 0 5px" : "0";
+        island.style.marginRight = show ? "10px" : "0px";
+        island.style.opacity = show ? "1" : "0";
+      }
+    };
+
+    const syncUI = (on, keepIsland) => {
       isPlaying = on;
       btn.classList.toggle("is-playing", on);
       btn.setAttribute("aria-pressed", String(on));
-      if (label) label.textContent = on ? "Lo-fi: On" : "Lo-fi: Off";
+      if (label) {
+        label.textContent = on ? "Lo-fi: On" : (keepIsland ? "Lo-fi: Paused" : "Lo-fi: Off");
+      }
+      if (island) {
+        island.classList.toggle("is-playing", on);
+        island.classList.toggle("is-paused", !on && Boolean(keepIsland));
+      }
+      if (stateIcon) stateIcon.textContent = on ? "⏸" : "▶";
+      setIslandDock(on || Boolean(keepIsland));
       window.dispatchEvent(new CustomEvent("lofi:state", { detail: { playing: on } }));
     };
 
-    btn.addEventListener("click", async () => {
-      if (isPlaying) {
-        syncUI(false);
-        if (gsap) {
-          gsap.to(audio, {
-            volume: 0,
-            duration: 0.35,
-            ease: "power2.out",
-            overwrite: "auto",
-            onComplete: () => { if (!isPlaying) audio.pause(); }
-          });
-        } else {
-          audio.pause();
-          audio.volume = 0;
-        }
-        return;
+    const fadePause = (keepIsland) => {
+      syncUI(false, keepIsland);
+      if (gsap) {
+        gsap.to(audio, {
+          volume: 0,
+          duration: 0.35,
+          ease: "power2.out",
+          overwrite: "auto",
+          onComplete: () => { if (!isPlaying) audio.pause(); }
+        });
+      } else {
+        audio.pause();
+        audio.volume = 0;
       }
+    };
 
+    const fadePlay = async () => {
       try {
         await audio.play();
-        syncUI(true);
+        syncUI(true, true);
         if (gsap) {
           gsap.to(audio, { volume: 0.42, duration: 0.55, ease: "power2.out", overwrite: "auto" });
         } else {
           audio.volume = 0.42;
         }
       } catch {
-        syncUI(false);
+        syncUI(false, false);
       }
+    };
+
+    /* Top-right Lo-fi button turns player fully ON or OFF (hiding island & shifting links back) */
+    btn.addEventListener("click", () => {
+      if (isPlaying || islandShown) fadePause(false);
+      else fadePlay();
     });
+
+    /* Clicking the Dynamic Island pauses / resumes cleanly in place */
+    if (island) {
+      island.addEventListener("click", () => {
+        if (isPlaying) fadePause(true);
+        else fadePlay();
+      });
+    }
   }
 
   /* ── COOKIE NOTICE ── */
@@ -923,6 +1355,64 @@
     const backdrop = document.getElementById("infoModalBackdrop");
     const modal = document.getElementById("infoModal");
     const closeBtn = document.getElementById("infoCloseBtn");
+    if (!toggleBtn || !backdrop || !modal) return;
+
+    const gsap = window.gsap;
+    let isOpen = false;
+
+    function openModal() {
+      if (isOpen) return;
+      isOpen = true;
+      backdrop.classList.add("is-open");
+      backdrop.setAttribute("aria-hidden", "false");
+      if (gsap) {
+        gsap.to(backdrop, { opacity: 1, duration: 0.24, ease: "power2.out", overwrite: "auto" });
+        gsap.fromTo(
+          modal,
+          { opacity: 0, scale: 0.9, y: 12 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(2)", overwrite: "auto" }
+        );
+      } else {
+        backdrop.style.opacity = "1";
+      }
+    }
+
+    function closeModal() {
+      if (!isOpen) return;
+      isOpen = false;
+      backdrop.setAttribute("aria-hidden", "true");
+      if (gsap) {
+        gsap.to(modal, { opacity: 0, scale: 0.94, y: 8, duration: 0.18, ease: "power2.in", overwrite: "auto" });
+        gsap.to(backdrop, {
+          opacity: 0,
+          duration: 0.2,
+          ease: "power2.in",
+          overwrite: "auto",
+          onComplete: () => backdrop.classList.remove("is-open")
+        });
+      } else {
+        backdrop.style.opacity = "0";
+        backdrop.classList.remove("is-open");
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => (isOpen ? closeModal() : openModal()));
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen) closeModal();
+    });
+  }
+
+  /* ── SOURCE CODE & USAGE POLICY MODAL ── */
+
+  function initPolicyModal() {
+    const toggleBtn = document.getElementById("policyToggle");
+    const backdrop = document.getElementById("policyModalBackdrop");
+    const modal = document.getElementById("policyModal");
+    const closeBtn = document.getElementById("policyCloseBtn");
     if (!toggleBtn || !backdrop || !modal) return;
 
     const gsap = window.gsap;
@@ -1217,6 +1707,7 @@
     initChapterNav();
     initControlsBubble();
     initInfoModal();
+    initPolicyModal();
     initWipModal();
     initBookEngine();
     initClickFeedback();

@@ -188,7 +188,7 @@
           "<p>Everything looked fine until real data arrived. Suddenly, filtering by tag required ugly LIKE queries that scanned every row, and joining three tables took over a second on a tiny VPS.</p>" +
           "<h3>Why shortcuts hurt later</h3>" +
           "<p>Changing UI code is cheap; migrating a messy production table with live user rows is stressful. I learned the hard way that saving ten minutes during schema design can easily cost ten hours of painful cleanup scripts a month later.</p>" +
-          "<p>Treating constraints—NOT NULL, UNIQUE, and foreign keys—as allies rather than annoyances stopped bad data from ever sneaking into the database in the first place.</p>",
+          "<p>Treating constraints—NOT NULL, UNIQUE, and foreign keys—as allies rather than annoyances stopped bad data from ever sneaking into the database in the first place. Once the database itself enforces the rules, application code becomes dramatically simpler and far less defensive.</p>",
         rightHtml_en:
           "<h3>Three fixes that changed everything</h3>" +
           "<p>First, I normalized many-to-many relationships into proper junction tables so filtering became clean SQL instead of string hacking. Second, I ran EXPLAIN on every slow query and added composite indexes on the columns actually used in WHERE and ORDER BY clauses.</p>" +
@@ -196,13 +196,14 @@
           "<blockquote>Indexes are not magic—they only help when they match the shape of the queries you actually run.</blockquote>" +
           "<h3>Naming and hygiene</h3>" +
           "<p>Third, I started naming columns predictably—always snake_case, always explicit foreign keys like user_id, and always keeping created_at timestamps on core tables.</p>" +
-          "<p>Good schema hygiene feels boring at first, until six months later when you come back to an old project and still understand every table and relationship in thirty seconds.</p>",
+          "<ul><li>Keep one clear primary key per table and enforce foreign keys early.</li><li>Test queries against realistic seed data before shipping.</li></ul>" +
+          "<p>Good schema hygiene feels boring at first, until six months later when you come back to an old project and still understand every table in thirty seconds.</p>",
         leftHtml_id:
           "<p>Database MySQL pertamaku dulu benar-benar kumpulan kebiasaan buruk. Aku menyimpan daftar tag dipisah koma di satu kolom VARCHAR, menamai tabel tidak konsisten, dan tidak pernah memasang index karena query terasa instan saat isinya baru dua puluh baris data dummy.</p>" +
           "<p>Semuanya terlihat baik-baik saja sampai data asli masuk. Tiba-tiba filter berdasarkan tag harus memakai query LIKE yang memindai seluruh tabel, dan join tiga tabel memakan waktu lebih dari satu detik di VPS kecil.</p>" +
           "<h3>Kenapa jalan pintas mahal di belakang</h3>" +
           "<p>Mengubah tampilan UI itu murah, tapi memigrasi tabel berantakan yang sudah terisi data asli jauh lebih menegangkan. Aku belajar dengan cara keras bahwa menghemat sepuluh menit saat merancang skema bisa berubah menjadi sepuluh jam bersih-bersih data sebulan kemudian.</p>" +
-          "<p>Memakai constraint seperti NOT NULL, UNIQUE, dan foreign key sebagai pelindung justru mencegah data rusak masuk ke database sejak awal.</p>",
+          "<p>Memakai constraint seperti NOT NULL, UNIQUE, dan foreign key sebagai pelindung justru mencegah data rusak masuk sejak awal. Begitu database sendiri yang menjaga aturan, kode aplikasi jadi jauh lebih sederhana dan jarang butuh validasi tambal sulam.</p>",
         rightHtml_id:
           "<h3>Tiga perbaikan yang paling berdampak</h3>" +
           "<p>Pertama, aku menormalisasi relasi many-to-many ke tabel penghubung yang semestinya agar filter memakai SQL bersih bukan manipulasi string. Kedua, aku selalu mengecek EXPLAIN pada query yang lambat lalu menambahkan composite index pada kolom yang dipakai di WHERE dan ORDER BY.</p>" +
@@ -210,7 +211,8 @@
           "<blockquote>Index bukan sihir—ia hanya bekerja cepat kalau urutannya cocok dengan bentuk query yang benar-benar kita jalankan.</blockquote>" +
           "<h3>Penamaan yang konsisten</h3>" +
           "<p>Ketiga, aku membiasakan penamaan kolom yang mudah ditebak—selalu snake_case, foreign key eksplisit seperti user_id, dan kolom waktu created_at di tabel utama.</p>" +
-          "<p>Skema yang rapi memang terasa membosankan di awal, sampai enam bulan kemudian saat kembali membuka proyek lama dan masih paham seluruh tabel serta relasinya dalam tiga puluh detik.</p>"
+          "<ul><li>Pastikan tiap tabel punya primary key jelas dan foreign key aktif sejak awal.</li><li>Uji query memakai data dummy yang realistis sebelum rilis.</li></ul>" +
+          "<p>Skema yang rapi memang terasa membosankan di awal, sampai enam bulan kemudian saat kembali membuka proyek lama dan masih paham seluruh tabelnya dalam tiga puluh detik.</p>"
       }
     ]
   };

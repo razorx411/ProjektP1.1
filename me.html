@@ -24,16 +24,22 @@
       <img src="assets/icons/sad.gif" alt="Not supported on mobile" class="mobile-gate-gif" />
       <span class="mobile-gate-pill" data-i18n="mobile_badge">Desktop Only</span>
       <h1 class="mobile-gate-title" data-i18n="mobile_title">Not Supported on Mobile</h1>
-      <p class="mobile-gate-text" data-i18n="mobile_body">This interactive 3D book portfolio is designed exclusively for desktop screens. Please open it on a laptop or PC for the full experience.</p>
+      <p class="mobile-gate-text" data-i18n="mobile_body">This interactive 3D book portfolio is designed exclusively for
+        desktop screens. Please open it on a laptop or PC for the full experience.</p>
       <div class="mobile-gate-links">
         <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener" class="text-link">LinkedIn ↗</a>
+        <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener"
+          class="text-link">LinkedIn ↗</a>
         <a href="mailto:hafid16206@gmail.com" class="text-link">Email ↗</a>
       </div>
     </div>
   </div>
 
   <div class="desk-shell">
+    <div class="desk-atmosphere" aria-hidden="true">
+      <div class="desk-dots"></div>
+      <div class="desk-lamp"></div>
+    </div>
 
     <header class="desk-topbar">
       <nav class="desk-chapters" aria-label="Book Chapters">
@@ -73,7 +79,8 @@
           <img src="assets/icons/moon.png" alt="" class="theme-icon" id="themeIcon" aria-hidden="true">
           <span class="theme-label" id="themeLabel">Dark</span>
         </button>
-        <button type="button" id="infoToggle" class="desk-text-btn" data-ctrl-color="blue" aria-label="Book information">
+        <button type="button" id="infoToggle" class="desk-text-btn" data-ctrl-color="blue"
+          aria-label="Book information">
           <img src="assets/icons/info.png" alt="" class="info-icon" aria-hidden="true">
         </button>
       </div>
@@ -121,13 +128,14 @@
                 <button type="button" class="cover-open-btn" id="openBookBtn" data-i18n="cover_open">Open Book
                   →</button>
               </div>
+              <div class="cover-sheen" id="coverSheen" aria-hidden="true"></div>
               <div class="leaf-glaze"></div>
             </div>
 
             <div class="leaf-face leaf-face--back">
               <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
                 aria-label="Close cover"></button>
-              <div class="page-scroll">
+              <div class="page-scroll page-about">
                 <div class="page-running-head">
                   <span data-i18n="sidebar_about">About</span>
                   <span id="profileHandle">@razorx411</span>
@@ -137,13 +145,23 @@
                   <div class="profile-avatar">
                     <img src="assets/images/avatar.jpg" alt="Hafid Fathurrohman">
                   </div>
-                  <div>
+                  <div class="profile-meta">
                     <h2 class="profile-name" id="profileName">Hafid Fathurrohman</h2>
-                    <p class="profile-sub" id="profileRole" data-i18n="profile_role">Information Systems · UPN Veteran Jatim</p>
+                    <p class="profile-sub" id="profileRole" data-i18n="profile_role">Information Systems · UPN Veteran
+                      Jatim</p>
+                    <div class="inline-links inline-links--compact">
+                      <a href="https://github.com/razorx411" id="profileGithub" target="_blank" rel="noopener"
+                        class="text-link">GitHub ↗</a>
+                      <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" id="profileLinkedin"
+                        target="_blank" rel="noopener" class="text-link">LinkedIn ↗</a>
+                      <button type="button" class="text-link" id="copyEmailBtn" data-email="hafid16206@gmail.com"
+                        data-i18n="btn_copy_email">Copy Email</button>
+                    </div>
                   </div>
                 </div>
 
-                <p class="page-text" id="profileBio" data-i18n="about_bio_short">Undergraduate student at UPN Veteran Jawa Timur. I like
+                <p class="page-text" id="profileBio" data-i18n="about_bio_short">Undergraduate student at UPN Veteran
+                  Jawa Timur. I like
                   poking around web apps, small games, Linux servers, and databases to see how pieces fit together.</p>
 
                 <div class="info-table">
@@ -155,32 +173,58 @@
                     <span class="info-k" data-i18n="meta_open">Open to</span>
                     <span id="profileOpen" data-i18n="meta_open_v">Internships &amp; Collabs</span>
                   </div>
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="meta_focus">Focus</span>
+                    <span data-i18n="meta_focus_v">Web Apps, Systems &amp; Tools</span>
+                  </div>
                 </div>
 
-                <div class="inline-links">
-                  <a href="https://github.com/razorx411" id="profileGithub" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
-                  <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" id="profileLinkedin" target="_blank" rel="noopener"
-                    class="text-link">LinkedIn ↗</a>
-                  <button type="button" class="text-link" id="copyEmailBtn" data-email="hafid16206@gmail.com"
-                    data-i18n="btn_copy_email">Copy Email</button>
+                <div class="page-running-head" style="margin-bottom:0.3rem;">
+                  <span data-i18n="stack_heading">Tools &amp; Curiosity</span>
+                  <span>STACK</span>
+                </div>
+                <div class="info-table">
+                  <div class="info-row">
+                    <span class="info-k">Frontend</span>
+                    <span>JS, TailwindCSS, React, Vite</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k">Backend &amp; Data</span>
+                    <span>MySQL, Postgre, Python, Java, Express, Laravel</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k">Systems</span>
+                    <span>Linux, Docker, Git</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-k" data-i18n="meta_learning">Currently Learning</span>
+                    <span data-i18n="meta_learning_v">Express Advanced, NodeJS %amp; NextJS </span>
+                  </div>
                 </div>
 
-                <div class="page-running-head" style="margin-bottom:0.35rem;">
-                  <span data-i18n="toc_heading">Contents</span>
-                </div>
-                <div class="toc-list">
-                  <button type="button" class="toc-item" data-spread="1">
-                    <span data-i18n="toc_1">I. Selected Works</span>
-                    <span class="toc-pg">02</span>
-                  </button>
-                  <button type="button" class="toc-item" data-spread="2">
-                    <span data-i18n="toc_2">II. NoteBeans &amp; Notes</span>
-                    <span class="toc-pg">03–04</span>
-                  </button>
-                  <button type="button" class="toc-item" data-spread="3">
-                    <span data-i18n="toc_3">III. AksaraLoka Essay &amp; Matcha</span>
-                    <span class="toc-pg">05–06</span>
-                  </button>
+                <div class="toc-block">
+                  <div class="page-running-head" style="margin-bottom:0.3rem;">
+                    <span data-i18n="toc_heading">Contents</span>
+                    <span>I – IV</span>
+                  </div>
+                  <div class="toc-list">
+                    <button type="button" class="toc-item" data-spread="1">
+                      <span data-i18n="toc_1">I. Selected Works</span>
+                      <span class="toc-pg">02</span>
+                    </button>
+                    <button type="button" class="toc-item" data-spread="2">
+                      <span data-i18n="toc_2">II. NoteBeans &amp; Notes</span>
+                      <span class="toc-pg">03–04</span>
+                    </button>
+                    <button type="button" class="toc-item" data-spread="3">
+                      <span data-i18n="toc_3">III. Essays &amp; Field Notes</span>
+                      <span class="toc-pg">05–06</span>
+                    </button>
+                    <button type="button" class="toc-item" data-spread="4">
+                      <span data-i18n="toc_4">IV. Support &amp; Colophon</span>
+                      <span class="toc-pg">07–08</span>
+                    </button>
+                  </div>
                 </div>
               </div>
               <div class="page-folio">
@@ -213,28 +257,31 @@
             <div class="leaf-face leaf-face--back">
               <button type="button" class="page-turn-zone page-turn-zone--prev" data-turn="prev"
                 aria-label="Previous page"></button>
-              <div class="page-scroll">
+              <div class="page-scroll page-works-stack">
                 <div class="page-running-head">
                   <span data-i18n="heading_more_works">More Works &amp; Stack</span>
                   <span>II</span>
                 </div>
                 <div id="worksPageTwo"></div>
 
-                <div class="page-running-head" style="margin-top:0.2rem;">
-                  <span data-i18n="stack_heading">Tools &amp; Curiosity</span>
-                </div>
-                <div class="info-table">
-                  <div class="info-row">
-                    <span class="info-k">Web</span>
-                    <span>HTML, CSS, JS, PHP</span>
+                <div class="stack-block">
+                  <div class="page-running-head" style="margin-bottom:0.35rem;">
+                    <span data-i18n="lab_heading">Late-Night Lab</span>
+                    <span>EXP</span>
                   </div>
-                  <div class="info-row">
-                    <span class="info-k">Backend &amp; Data</span>
-                    <span>MySQL, Python, Java</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-k">Systems</span>
-                    <span>Linux, Docker, Git</span>
+                  <div class="info-table" style="margin-bottom:0;">
+                    <div class="info-row">
+                      <span class="info-k">3D Book</span>
+                      <span data-i18n="lab_1">Vanilla JS, GSAP &amp; Matter.js</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-k">Server Lab</span>
+                      <span data-i18n="lab_2">Nginx, Docker &amp; Linux Automation</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-k">2D Games</span>
+                      <span data-i18n="lab_3">Game Loops &amp; State Machines</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -339,7 +386,7 @@
 
           <!-- LEAF 4: Page 08 (Colophon & End) -->
           <div class="book-leaf" data-leaf="4">
-            <div class="leaf-face leaf-face--front">
+            <div class="leaf-face leaf-face--front leaf-face--colophon">
               <div class="page-scroll">
                 <div class="page-running-head">
                   <span data-i18n="colophon_heading">Colophon</span>
@@ -347,29 +394,27 @@
                 </div>
 
                 <h2 class="page-heading" data-i18n="colophon_title">Thanks for reading.</h2>
-                <p class="page-text" data-i18n="colophon_body">This portfolio is built as a lightweight interactive 3D book using plain HTML, CSS, GSAP, and Web Audio—no heavy frameworks or page reloads.</p>
+                <p class="page-text" data-i18n="colophon_body">This portfolio is crafted as a quiet, interactive 3D
+                  reading desk—designed for unhurried browsing without page reloads.</p>
 
                 <div class="info-table">
                   <div class="info-row">
                     <span class="info-k" data-i18n="info_version_label">Version</span>
-                    <span>v1.1</span>
+                    <span>v1.1.02s</span>
                   </div>
                   <div class="info-row">
                     <span class="info-k" data-i18n="info_updated_label">Last Update</span>
                     <span data-i18n="info_updated_val">12 Dec 2026</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-k">Typefaces</span>
-                    <span>Plus Jakarta Sans &amp; JetBrains Mono</span>
                   </div>
                 </div>
 
                 <div class="colophon-note" style="margin-top:auto;">
                   <div>
                     <div>© 2026 Hafid Fathurrohman</div>
-                    <div data-i18n="footer_right">Plain HTML, CSS &amp; Matcha.</div>
+                    <div data-i18n="footer_right">Handcrafted with Matcha.</div>
                   </div>
-                  <button type="button" class="text-link" data-spread="0" data-i18n="btn_close_book">Close Book ↺</button>
+                  <button type="button" class="text-link" data-spread="0" data-i18n="btn_close_book">Close Book
+                    ↺</button>
                 </div>
               </div>
               <div class="page-folio">
@@ -382,6 +427,43 @@
             <div class="leaf-face leaf-face--back leaf-face--cover">
               <div class="leaf-glaze"></div>
             </div>
+
+            <!-- Seamless Soft Silk Ribbon Bookmark (draggable elastic cloth SVG on Leaf 4) -->
+            <div class="book-ribbon-wrap" id="bookRibbon" aria-hidden="true">
+              <svg class="book-ribbon-svg" id="bookRibbonSvg" viewBox="0 0 56 760" preserveAspectRatio="none"
+                xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="silkRibbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#8b2328" />
+                    <stop offset="28%" stop-color="#c43b42" />
+                    <stop offset="52%" stop-color="#df5d63" />
+                    <stop offset="76%" stop-color="#b83239" />
+                    <stop offset="100%" stop-color="#7c1d22" />
+                  </linearGradient>
+                  <linearGradient id="silkRibbonTopShade" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1a0607" stop-opacity="0.42" />
+                    <stop offset="5%" stop-color="#1a0607" stop-opacity="0" />
+                    <stop offset="92%" stop-color="#1a0607" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#1a0607" stop-opacity="0.16" />
+                  </linearGradient>
+                  <clipPath id="ribbonTuckClip" clipPathUnits="userSpaceOnUse">
+                    <rect x="-400" y="712" width="900" height="420" />
+                  </clipPath>
+                </defs>
+                <!-- Straight silk ribbon at rest; curves dynamically when dragged -->
+                <g id="ribbonGroup" clip-path="url(#ribbonTuckClip)">
+                  <path id="ribbonBodyPath" class="book-ribbon-hit"
+                    d="M 21.5,0 C 21.5,140 21.5,260 21.5,420 C 21.5,540 21.5,650 21.5,758 L 28,744 L 34.5,758 C 34.5,650 34.5,540 34.5,420 C 34.5,260 34.5,140 34.5,0 Z"
+                    fill="url(#silkRibbonGrad)" />
+                  <path id="ribbonShadePath"
+                    d="M 21.5,0 C 21.5,140 21.5,260 21.5,420 C 21.5,540 21.5,650 21.5,758 L 28,744 L 34.5,758 C 34.5,650 34.5,540 34.5,420 C 34.5,260 34.5,140 34.5,0 Z"
+                    fill="url(#silkRibbonTopShade)" pointer-events="none" />
+                  <!-- Subtle satin center highlight thread -->
+                  <path id="ribbonHighlightPath" d="M 28,0 C 28,140 28,260 28,420 C 28,540 28,650 28,744" fill="none"
+                    stroke="rgba(255,235,235,0.28)" stroke-width="1.6" pointer-events="none" />
+                </g>
+              </svg>
+            </div>
           </div>
 
         </div>
@@ -389,6 +471,38 @@
     </main>
 
     <footer class="desk-bottombar">
+      <!-- 2px Reading Progress Line along top edge of footer -->
+      <div class="reading-progress-track" aria-hidden="true">
+        <div class="reading-progress-fill" id="readingProgressFill"></div>
+      </div>
+
+      <!-- Left Footer Dock: Dynamic Island + Source Code & Usage Policy (auto-shifts right when Lo-fi plays) -->
+      <div class="footer-left-dock" id="footerLeftDock">
+        <button type="button" class="now-playing-island" id="nowPlayingIsland" aria-label="Pause or resume Lo-fi music"
+          aria-hidden="true" tabindex="-1">
+          <span class="island-disc" aria-hidden="true">
+            <img src="assets/icons/lofi.png" alt="" />
+          </span>
+          <span class="island-meta">
+            <span class="island-track">Warm Cup of Coffee</span>
+            <span class="island-sep" aria-hidden="true">·</span>
+            <span class="island-artist">Moavii</span>
+          </span>
+          <span class="island-eq" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="island-state-icon" id="islandStateIcon" aria-hidden="true">⏸</span>
+        </button>
+
+        <div class="footer-meta-links">
+          <a href="https://github.com/razorx411/ProjektP1.1" target="_blank" rel="noopener" class="footer-meta-btn"
+            data-i18n="footer_source">Source Code ↗</a>
+          <span class="footer-meta-sep" aria-hidden="true">·</span>
+          <button type="button" id="policyToggle" class="footer-meta-btn" data-i18n="footer_policy">Usage
+            Policy</button>
+        </div>
+      </div>
+
       <button type="button" id="prevPageBtn" class="desk-text-btn" data-i18n="nav_prev">← Prev</button>
       <span class="page-counter" id="pageCounter">Cover</span>
       <button type="button" id="nextPageBtn" class="desk-text-btn" data-i18n="nav_next">Next →</button>
@@ -403,7 +517,8 @@
         <span class="vibe-note vibe-note--3">♩</span>
       </div>
       <button type="button" class="vibe-buddy-btn" id="vibeBuddyBtn" aria-label="Vibing anime companion">
-        <img src="assets/images/cute-anime.gif" alt="Cute anime character vibing to music" class="vibe-buddy-img" draggable="false" />
+        <img src="assets/images/cute-anime.gif" alt="Cute anime character vibing to music" class="vibe-buddy-img"
+          draggable="false" />
       </button>
     </div>
 
@@ -417,18 +532,19 @@
           <img src="assets/icons/info.png" alt="" aria-hidden="true">
           <div>
             <h2 class="info-modal-title" id="infoModalTitle" data-i18n="info_modal_title">About This Book</h2>
-            <p class="info-modal-ver" data-i18n="info_modal_ver">Version 1.1 · Last Update: 12 Dec 2026</p>
+            <p class="info-modal-ver" data-i18n="info_modal_ver">Version 1.1.02s · Last Update: 12 Dec 2026</p>
           </div>
         </div>
         <button type="button" class="info-close-btn" id="infoCloseBtn" aria-label="Close">×</button>
       </div>
 
       <div class="info-section">
-        <p class="info-section-label" data-i18n="info_features_title">Features</p>
+        <p class="info-section-label" data-i18n="info_features_title">Highlights</p>
         <ul class="info-list">
-          <li data-i18n="info_f1">Interactive 3D double-sided book with GSAP page flips &amp; real page-turn SFX.</li>
-          <li data-i18n="info_f2">Persistent YouTube Lo-fi music player (never resets between pages).</li>
-          <li data-i18n="info_f3">Bilingual EN / ID switch, Dark / Light theme, and 2-page justified essays.</li>
+          <li data-i18n="info_f1">Interactive 3D hardcover book with smooth page turns, bookmark ribbon, and tactile
+            audio.</li>
+          <li data-i18n="info_f2">Built-in Lo-fi desk music that keeps playing seamlessly while you read.</li>
+          <li data-i18n="info_f3">Bilingual EN / ID switch, Light / Dark desk themes, and full 2-page essays.</li>
         </ul>
       </div>
 
@@ -436,13 +552,49 @@
         <p class="info-section-label" data-i18n="info_howto_title">How to Use</p>
         <ul class="info-list">
           <li data-i18n="info_h1">Scroll down / up to open the book, flip pages, and close back to cover.</li>
-          <li data-i18n="info_h2">Click page edges, top chapter tabs, or use ← / → arrow keys (swipe on mobile).</li>
+          <li data-i18n="info_h2">Click page edges, top chapter tabs, or use ← / → arrow keys to navigate.</li>
           <li data-i18n="info_h3">Click any article on page 04 to read it across pages 05–06.</li>
         </ul>
       </div>
+    </div>
+  </div>
 
-      <div style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
-        <a href="admin.html" class="text-link">Manage Content (CRUD) →</a>
+  <!-- Source Code & Usage Policy Modal -->
+  <div class="info-modal-backdrop" id="policyModalBackdrop" aria-hidden="true">
+    <div class="info-modal" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
+      <div class="info-modal-head">
+        <div>
+          <h2 class="info-modal-title" id="policyModalTitle" data-i18n="policy_title">Source Code &amp; Usage Policy
+          </h2>
+          <p class="info-modal-ver" data-i18n="policy_sub">Mozilla Public License 2.0 (MPL-2.0)</p>
+        </div>
+        <button type="button" class="info-close-btn" id="policyCloseBtn" aria-label="Close">×</button>
+      </div>
+
+      <div class="info-section">
+        <p class="info-section-label" data-i18n="policy_allowed_title">What You May Do</p>
+        <ul class="info-list">
+          <li data-i18n="policy_a1">Read, learn from, fork, and adapt the code structure for your own projects.</li>
+          <li data-i18n="policy_a2">Share modifications under the same MPL-2.0 license with proper attribution.</li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <p class="info-section-label" data-i18n="policy_rules_title">Rules &amp; Boundaries</p>
+        <ul class="info-list">
+          <li data-i18n="policy_r1">Keep the original LICENSE file and credit notice intact in redistributed source
+            files.</li>
+          <li data-i18n="policy_r2">Do not reuse personal identity assets (name, bio, photo, or personal writings) as
+            your own.</li>
+        </ul>
+      </div>
+
+      <div
+        style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+        <a href="https://github.com/razorx411/ProjektP1.1" target="_blank" rel="noopener" class="text-link"
+          data-i18n="policy_repo_link">View Repository on GitHub ↗</a>
+        <a href="LICENSE" target="_blank" rel="noopener" class="text-link" data-i18n="policy_license_link">Read Full
+          MPL-2.0 →</a>
       </div>
     </div>
   </div>
@@ -455,24 +607,30 @@
         <div>
           <span class="wip-pill">
             <span class="wip-dot" aria-hidden="true"></span>
-            <span data-i18n="wip_badge">Work in Progress · v1.1</span>
+            <span data-i18n="wip_badge">Release · v1.1.02s</span>
           </span>
-          <h2 class="info-modal-title" id="wipModalTitle" style="margin-top:0.5rem;" data-i18n="wip_title">Still Under Construction</h2>
+          <h2 class="info-modal-title" id="wipModalTitle" style="margin-top:0.5rem;" data-i18n="wip_title">Still Under
+            Construction</h2>
         </div>
         <button type="button" class="info-close-btn" id="wipCloseBtn" aria-label="Close">×</button>
       </div>
-      <p class="wip-text wip-stagger" data-i18n="wip_body">This interactive 3D book portfolio is actively being refined—some layouts, animations, projects, and writings are still evolving. Feel free to explore and flip around!</p>
+      <p class="wip-text wip-stagger" data-i18n="wip_body">This interactive 3D book portfolio is actively being
+        refined—some layouts, animations, projects, and writings are still evolving. Feel free to explore and flip
+        around!</p>
 
       <div class="wip-report wip-stagger">
         <span class="wip-report-label" data-i18n="wip_report_label">Found an issue or have feedback? Report to:</span>
         <div class="wip-report-row">
-          <a href="mailto:hafid16206@gmail.com?subject=Portfolio%20Feedback" class="wip-email-link">hafid16206@gmail.com</a>
-          <button type="button" class="text-link" id="wipCopyEmailBtn" data-email="hafid16206@gmail.com" data-i18n="btn_copy">Copy</button>
+          <a href="mailto:hafid16206@gmail.com?subject=Portfolio%20Feedback"
+            class="wip-email-link">hafid16206@gmail.com</a>
+          <button type="button" class="text-link" id="wipCopyEmailBtn" data-email="hafid16206@gmail.com"
+            data-i18n="btn_copy">Copy</button>
         </div>
       </div>
 
       <div class="wip-actions wip-stagger">
-        <button type="button" class="btn-book btn-book--accent" id="wipContinueBtn" data-i18n="wip_btn">Got it, continue →</button>
+        <button type="button" class="btn-book btn-book--accent" id="wipContinueBtn" data-i18n="wip_btn">Got it, continue
+          →</button>
       </div>
     </div>
   </div>
@@ -481,6 +639,7 @@
   <script src="js/i18n/id.js"></script>
   <script src="js/content-store.js"></script>
   <script src="js/vendor/gsap.min.js"></script>
+  <script src="js/vendor/matter.min.js"></script>
   <script src="js/main.js"></script>
 </body>
 

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Page Not Found · Hafid Fathurrohman</title>
+  <link rel="icon" type="image/png" href="/assets/icons/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --desk-1: #edf2fa;
+      --desk-2: #e3ebf6;
+      --desk-3: #d6e1f0;
+      --paper: #ffffff;
+      --fg: #181a1f;
+      --fg2: #4b5263;
+      --muted: #6e778a;
+      --border: rgba(24, 26, 31, 0.11);
+      --c-blue: #4285f4;
+      --c-red: #ea4335;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    [data-theme="dark"] {
+      --desk-1: #181c26;
+      --desk-2: #12151e;
+      --desk-3: #0c0e15;
+      --paper: #161922;
+      --fg: #eef1f7;
+      --fg2: #b5bdd0;
+      --muted: #848ea6;
+      --border: rgba(255, 255, 255, 0.1);
+      --c-blue: #669df6;
+      --c-red: #f28b82;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--sans);
+      color: var(--fg);
+      background: radial-gradient(ellipse at 50% 42%, var(--desk-1) 0%, var(--desk-2) 62%, var(--desk-3) 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .err-shell {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .err-dots {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 35%, transparent 100%);
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 35%, transparent 100%);
+      opacity: 0.7;
+    }
+
+    [data-theme="dark"] .err-dots {
+      background-image: radial-gradient(rgba(226, 234, 255, 0.1) 1px, transparent 1px);
+      opacity: 0.5;
+    }
+
+    .err-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 480px;
+      padding: 1rem 1.25rem;
+      text-align: center;
+      animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .err-gif-wrap {
+      width: 220px;
+      height: 175px;
+      margin: 0 auto 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .err-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+      user-select: none;
+    }
+
+    [data-theme="dark"] .err-gif-wrap {
+      width: 196px;
+      height: 162px;
+      padding: 0.45rem;
+      border-radius: 24px;
+      background: rgba(248, 250, 255, 0.94);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48);
+    }
+
+    [data-theme="dark"] .err-gif {
+      mix-blend-mode: normal;
+    }
+
+    .err-code {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c-red);
+      margin-bottom: 0.55rem;
+    }
+
+    .err-title {
+      font-size: clamp(1.5rem, 3vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.55rem;
+    }
+
+    .err-text {
+      font-size: 0.96rem;
+      color: var(--fg2);
+      line-height: 1.65;
+      max-width: 380px;
+      margin: 0 auto 1rem;
+    }
+
+    .err-path {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 999px;
+      padding: 0.28rem 0.85rem;
+      margin-bottom: 1.6rem;
+    }
+
+    [data-theme="dark"] .err-path {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .err-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+    }
+
+    .err-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.62rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(6px);
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    [data-theme="dark"] .err-btn {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .err-btn:hover {
+      background: rgba(255, 255, 255, 0.82);
+      transform: translateY(-1px);
+    }
+
+    [data-theme="dark"] .err-btn:hover {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .err-btn--primary {
+      background: var(--c-blue);
+      border-color: var(--c-blue);
+      color: #ffffff;
+    }
+
+    .err-btn--primary:hover {
+      background: #3367d6;
+      border-color: #3367d6;
+      color: #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="err-shell">
+    <div class="err-dots" aria-hidden="true"></div>
+    <section class="err-card" role="alert">
+      <div class="err-gif-wrap">
+        <img id="errGif" src="/assets/vid/reactions.gif" alt="Confused reaction" class="err-gif" />
+      </div>
+      <span class="err-code" id="errBadge">Error 404</span>
+      <h1 class="err-title" id="errTitle">Halaman Tidak Ditemukan</h1>
+      <p class="err-text" id="errText">Kayaknya kamu salah jalur deh — halaman yang kamu cari nggak ada di dalam buku ini.</p>
+      <div class="err-path" id="errPath">/404</div>
+      <div class="err-actions">
+        <a href="/" id="errHomeBtn" class="err-btn err-btn--primary">Kembali ke Buku →</a>
+        <button type="button" id="errBackBtn" class="err-btn">← Halaman Sebelumnya</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      /* Sync saved theme & language from main portfolio */
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      } catch { /* ignore */ }
+
+      const isFile = window.location.protocol === "file:";
+      const isLocalDev = isFile || window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+      const gif = document.getElementById("errGif");
+      const homeBtn = document.getElementById("errHomeBtn");
+      if (isFile && gif) {
+        gif.src = "assets/vid/reactions.gif";
+      }
+      if (isLocalDev && homeBtn) {
+        homeBtn.href = isFile ? "me.html" : "/me.html";
+      }
+
+      const pathEl = document.getElementById("errPath");
+      if (pathEl) {
+        pathEl.textContent = window.location.pathname || "/404";
+      }
+
+      let lang = "id";
+      try {
+        const savedLang = localStorage.getItem("lang");
+        if (savedLang === "en" || savedLang === "id") lang = savedLang;
+      } catch { /* ignore */ }
+
+      if (lang === "en") {
+        document.documentElement.lang = "en";
+        document.getElementById("errTitle").textContent = "Page Not Found";
+        document.getElementById("errText").textContent = "Looks like you took a wrong turn — the page you're looking for isn't in this book.";
+        if (homeBtn) homeBtn.textContent = "Back to Book →";
+        document.getElementById("errBackBtn").textContent = "← Go Back";
+      } else {
+        document.documentElement.lang = "id";
+      }
+
+      const backBtn = document.getElementById("errBackBtn");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => {
+          if (window.history.length > 1) window.history.back();
+          else window.location.href = isFile ? "me.html" : "/";
+        });
+      }
+    })();
+  </script>
+</body>
+
+</html>
