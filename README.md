@@ -19,17 +19,6 @@ An interactive personal portfolio designed as a physical 3D book resting on a de
 
 ---
 
-## Features
-
-- **3D Interactive Book Spreads** — Double-sided 3D leaves with GSAP page-flip physics, dynamic stack thickness, spine shadows, and real page-turn audio (`assets/audio/page-turn.mp3`).
-- **True Book Pagination** — No internal scrollbars; long essays automatically span two facing pages (`pp. 05–06`) with justified typesetting, hyphenation, and drop caps.
-- **Persistent Lo-fi Player & Vibing Companion** — Built-in local audio player with GSAP fade-in/fade-out that keeps playing uninterrupted while flipping pages, paired with an interactive bottom-right anime companion that vibes to the beat.
-- **Bilingual (`EN` / `ID`) & Theming** — Split translation files (`js/i18n/en.js`, `js/i18n/id.js`) plus synced Light & Dark themes.
-- **Desktop-Focused Experience** — Tailored for desktop screens with a clean mobile notice screen on small viewports.
-- **Content Studio (CRUD) + Vercel Auth** — Built-in admin panel (`admin.html`) to create, edit, and delete works, 2-page articles, and profile info, protected by a Vercel Serverless HMAC-SHA256 `HttpOnly` cookie auth endpoint (`api/auth.js`).
-
----
-
 ## Controls
 
 | Action | How |
