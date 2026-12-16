@@ -384,9 +384,11 @@
             </div>
           </div>
 
-          <!-- LEAF 4: Page 08 (Colophon & End) -->
+          <!-- LEAF 4: Page 08 (Colophon & End) / Back Cover -->
           <div class="book-leaf" data-leaf="4">
             <div class="leaf-face leaf-face--front leaf-face--colophon">
+              <button type="button" class="page-turn-zone page-turn-zone--next" data-turn="next"
+                aria-label="Close to back cover"></button>
               <div class="page-scroll">
                 <div class="page-running-head">
                   <span data-i18n="colophon_heading">Colophon</span>
@@ -424,7 +426,70 @@
               <div class="leaf-glaze"></div>
             </div>
 
-            <div class="leaf-face leaf-face--back leaf-face--cover">
+            <div class="leaf-face leaf-face--back leaf-face--cover leaf-face--backcover" id="backCoverFace">
+              <div class="cover-band" aria-hidden="true"></div>
+
+              <div class="cover-top-meta">
+                <span data-i18n="back_label">BACK COVER</span>
+                <span>RAZORCODE.XYZ</span>
+              </div>
+
+              <div class="backcover-body">
+                <p class="backcover-kicker" data-i18n="back_kicker">End of Vol. I</p>
+                <p class="backcover-blurb" data-i18n="back_blurb">A small personal archive of web apps, systems
+                  experiments, and notes written along the way. Built to be flipped slowly—just like a real book on a
+                  quiet desk.</p>
+                <div class="backcover-rule"></div>
+                <p class="backcover-credit">Surabaya, East Java · © 2026 Hafid Fathurrohman</p>
+              </div>
+
+              <div class="backcover-isbn" aria-hidden="true">
+                <svg class="isbn-bars" viewBox="0 0 180 38" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="2" y="0" width="2" height="34" />
+                  <rect x="6" y="0" width="1" height="34" />
+                  <rect x="11" y="0" width="3" height="29" />
+                  <rect x="16" y="0" width="1" height="29" />
+                  <rect x="20" y="0" width="2" height="29" />
+                  <rect x="25" y="0" width="4" height="29" />
+                  <rect x="31" y="0" width="1" height="29" />
+                  <rect x="35" y="0" width="2" height="29" />
+                  <rect x="40" y="0" width="3" height="29" />
+                  <rect x="46" y="0" width="1" height="29" />
+                  <rect x="50" y="0" width="2" height="29" />
+                  <rect x="55" y="0" width="1" height="29" />
+                  <rect x="59" y="0" width="4" height="29" />
+                  <rect x="66" y="0" width="2" height="29" />
+                  <rect x="71" y="0" width="1" height="29" />
+                  <rect x="75" y="0" width="3" height="29" />
+                  <rect x="82" y="0" width="1" height="34" />
+                  <rect x="85" y="0" width="2" height="34" />
+                  <rect x="91" y="0" width="3" height="29" />
+                  <rect x="96" y="0" width="1" height="29" />
+                  <rect x="100" y="0" width="2" height="29" />
+                  <rect x="105" y="0" width="4" height="29" />
+                  <rect x="112" y="0" width="1" height="29" />
+                  <rect x="116" y="0" width="2" height="29" />
+                  <rect x="121" y="0" width="3" height="29" />
+                  <rect x="127" y="0" width="1" height="29" />
+                  <rect x="131" y="0" width="2" height="29" />
+                  <rect x="136" y="0" width="3" height="29" />
+                  <rect x="142" y="0" width="1" height="29" />
+                  <rect x="146" y="0" width="2" height="29" />
+                  <rect x="151" y="0" width="4" height="29" />
+                  <rect x="158" y="0" width="1" height="29" />
+                  <rect x="162" y="0" width="2" height="29" />
+                  <rect x="168" y="0" width="1" height="34" />
+                  <rect x="172" y="0" width="2" height="34" />
+                </svg>
+                <span class="isbn-code">ISBN 978-623-0411-02-6 · v1.1.02s</span>
+              </div>
+
+              <div class="cover-footer">
+                <button type="button" class="text-link" data-spread="4" data-i18n="back_reopen">← Reopen Book</button>
+                <button type="button" class="cover-open-btn" id="scrollToOutroBtn" data-i18n="back_scroll_cta">Scroll
+                  Down ↓</button>
+              </div>
+              <div class="cover-sheen" id="backCoverSheen" aria-hidden="true"></div>
               <div class="leaf-glaze"></div>
             </div>
 
@@ -469,6 +534,66 @@
         </div>
       </div>
     </main>
+
+    <!-- Outro Stage (Revealed via GSAP camera pan when scrolling down past Back Cover — Leave a Note Postcard) -->
+    <section class="outro-stage" id="outroStage" aria-hidden="true">
+      <div class="outro-container">
+        <p class="outro-kicker" data-i18n="pc_kicker">Leave a Note · Postcard</p>
+
+        <div class="postcard" id="outroPostcardCard">
+          <div class="postcard-left">
+            <h2 class="postcard-title" data-i18n="pc_title">Drop a quick hello.</h2>
+            <p class="postcard-sub" data-i18n="pc_sub">Have a project idea, internship opportunity, or just want to
+              say hi? Send a short postcard straight to my inbox.</p>
+
+            <form class="postcard-form" id="postcardForm">
+              <input type="text" id="pcName" class="pc-input" placeholder="Your name"
+                data-i18n-placeholder="pc_name_ph" maxlength="80" required />
+              <textarea id="pcMsg" class="pc-input pc-textarea" rows="3" placeholder="Write a short note..."
+                data-i18n-placeholder="pc_msg_ph" maxlength="600" required></textarea>
+              <p class="pc-status" id="pcStatus" role="status" aria-live="polite"></p>
+              <div class="pc-actions">
+                <button type="submit" id="pcSubmitBtn" class="bcard-btn bcard-btn--primary" data-i18n="pc_send">Send
+                  Postcard ↗</button>
+                <button type="button" class="desk-text-btn" id="pcFrontCoverBtn" data-i18n="outro_front_cover">↺
+                  Front Cover</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="postcard-divider" aria-hidden="true"></div>
+
+          <div class="postcard-right">
+            <div class="postcard-stamps" aria-hidden="true">
+              <div class="postmark">
+                <span>SURABAYA</span>
+                <strong>ID · 60294</strong>
+                <span>2026</span>
+              </div>
+              <div class="postage-box">
+                <span>AIR MAIL</span>
+                <strong>1.1.02s</strong>
+              </div>
+            </div>
+
+            <div class="postcard-address">
+              <span class="pc-addr-label">TO</span>
+              <div class="pc-addr-line">Hafid Fathurrohman</div>
+              <div class="pc-addr-line">hafid16206@gmail.com</div>
+              <div class="pc-addr-line">Surabaya, East Java · Indonesia</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="outro-nav">
+          <button type="button" class="desk-text-btn" id="outroBackBookBtn" data-i18n="outro_back_book">↑ Back to
+            Book</button>
+          <span class="footer-meta-sep" aria-hidden="true">·</span>
+          <button type="button" class="desk-text-btn" id="outroFrontCoverBtn" data-i18n="outro_front_cover">↺ Front
+            Cover</button>
+        </div>
+      </div>
+    </section>
 
     <footer class="desk-bottombar">
       <!-- 2px Reading Progress Line along top edge of footer -->

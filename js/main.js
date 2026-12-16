@@ -69,11 +69,11 @@
       const stackFirst = escapeHtml((w.stack || "sandbox").split("·")[0].trim().toLowerCase());
       frameHtml =
         '<div class="work-frame work-frame--code" aria-hidden="true">' +
-          '<div class="work-code-preview">' +
-            '<div><span class="wc-dim">$</span> <span class="wc-accent">' + stackFirst + '</span> run ' + slug + '</div>' +
-            '<div><span class="wc-dim">&gt;</span> loading prompt pipeline &amp; local tools...</div>' +
-            '<div><span class="wc-ok">ready</span> <span class="wc-dim">· interactive sandbox active</span></div>' +
-          '</div>' +
+        '<div class="work-code-preview">' +
+        '<div><span class="wc-dim">$</span> <span class="wc-accent">' + stackFirst + '</span> run ' + slug + '</div>' +
+        '<div><span class="wc-dim">&gt;</span> loading prompt pipeline &amp; local tools...</div>' +
+        '<div><span class="wc-ok">ready</span> <span class="wc-dim">· interactive sandbox active</span></div>' +
+        '</div>' +
         '</div>';
     }
 
@@ -83,16 +83,16 @@
 
     return (
       '<article class="work-entry">' +
-        '<div class="work-head">' +
-          '<h3 class="work-title">' + escapeHtml(w.title) + '</h3>' +
-          '<span class="work-meta">' + escapeHtml(statusLabel) + (w.year ? ' · ' + escapeHtml(w.year) : '') + '</span>' +
-        '</div>' +
-        frameHtml +
-        '<p class="work-desc">' + escapeHtml(desc) + '</p>' +
-        '<div class="work-foot">' +
-          '<span class="work-stack-line">' + escapeHtml(w.stack) + '</span>' +
-          linkHtml +
-        '</div>' +
+      '<div class="work-head">' +
+      '<h3 class="work-title">' + escapeHtml(w.title) + '</h3>' +
+      '<span class="work-meta">' + escapeHtml(statusLabel) + (w.year ? ' · ' + escapeHtml(w.year) : '') + '</span>' +
+      '</div>' +
+      frameHtml +
+      '<p class="work-desc">' + escapeHtml(desc) + '</p>' +
+      '<div class="work-foot">' +
+      '<span class="work-stack-line">' + escapeHtml(w.stack) + '</span>' +
+      linkHtml +
+      '</div>' +
       '</article>'
     );
   }
@@ -139,10 +139,10 @@
         const exc = isId ? (a.excerpt_id || a.excerpt_en) : a.excerpt_en;
         return (
           '<article class="note-item">' +
-            '<p class="note-meta">' + escapeHtml(topic) + '</p>' +
-            '<h3 class="note-title">' + escapeHtml(title) + '</h3>' +
-            '<p class="note-exc">' + escapeHtml(exc) + '</p>' +
-            '<button type="button" class="text-link" data-article="' + idx + '">' + escapeHtml(readTxt) + '</button>' +
+          '<p class="note-meta">' + escapeHtml(topic) + '</p>' +
+          '<h3 class="note-title">' + escapeHtml(title) + '</h3>' +
+          '<p class="note-exc">' + escapeHtml(exc) + '</p>' +
+          '<button type="button" class="text-link" data-article="' + idx + '">' + escapeHtml(readTxt) + '</button>' +
           '</article>'
         );
       }).join("");
@@ -206,6 +206,13 @@
       const key = el.getAttribute("data-i18n");
       if (t[key] !== undefined) {
         el.textContent = t[key];
+      }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (t[key] !== undefined) {
+        el.setAttribute("placeholder", t[key]);
       }
     });
 
@@ -282,10 +289,19 @@
     const ribbonShadePath = document.getElementById("ribbonShadePath");
     const ribbonHighlightPath = document.getElementById("ribbonHighlightPath");
     const coverSheen = document.getElementById("coverSheen");
-    const maxSpread = 4;
+    const backCoverSheen = document.getElementById("backCoverSheen");
+    const coverCastShadow = document.getElementById("coverCastShadow");
+    const deskShadow = book.querySelector(".book-desk-shadow");
+    const outroStage = document.getElementById("outroStage");
+    const scrollToOutroBtn = document.getElementById("scrollToOutroBtn");
+    const outroBackBookBtn = document.getElementById("outroBackBookBtn");
+    const outroFrontCoverBtn = document.getElementById("outroFrontCoverBtn");
+    const maxSpread = 5;
 
     let currentSpread = 0;
     let isFlipping = false;
+    let isOutroOpen = false;
+    let isOutroAnimating = false;
     let floatTween = null;
 
     const isMobile = () => window.innerWidth <= 720;
@@ -293,8 +309,8 @@
 
     /* Matter.js Real Multi-Link Constraint Silk Ribbon Physics */
     let isDraggingRibbon = false;
-    let swayRibbon = () => {};
-    let syncRibbonTuck = () => {};
+    let swayRibbon = () => { };
+    let syncRibbonTuck = () => { };
 
     if (bookRibbon && ribbonBodyPath && window.Matter && !isReduced()) {
       const { Engine, World, Bodies, Body, Constraint } = window.Matter;
@@ -467,7 +483,7 @@
       let tuckPin = null;
 
       syncRibbonTuck = (spread) => {
-        const tucked = spread < maxSpread;
+        const tucked = spread !== 4;
         isTucked = tucked;
         bookRibbon.classList.toggle("is-tucked", tucked);
         if (ribbonGroup) {
@@ -609,10 +625,10 @@
 
     function updateStacks(spread) {
       if (stackLeft) {
-        stackLeft.style.width = spread === 0 ? "0px" : (4 + spread * 3) + "px";
+        stackLeft.style.width = spread === 0 ? "0px" : (4 + Math.min(spread, 4) * 3) + "px";
       }
       if (stackRight) {
-        stackRight.style.width = (4 + (maxSpread - spread) * 3) + "px";
+        stackRight.style.width = spread === maxSpread ? "0px" : (4 + Math.max(0, 4 - spread) * 3) + "px";
       }
     }
 
@@ -623,26 +639,32 @@
         "pp. 01 – 02",
         "pp. 03 – 04",
         "pp. 05 – 06",
-        "pp. 07 – 08"
+        "pp. 07 – 08",
+        t.counter_5 || "Back Cover"
       ];
-      if (counter) counter.textContent = labels[currentSpread] || "";
+      if (counter) {
+        counter.textContent = isOutroOpen ? (t.counter_outro || "Let's Talk") : (labels[currentSpread] || "");
+      }
       if (prevBtn) {
-        prevBtn.disabled = currentSpread === 0;
-        prevBtn.style.opacity = currentSpread === 0 ? "0.35" : "1";
+        const prevDisabled = !isOutroOpen && currentSpread === 0;
+        prevBtn.disabled = prevDisabled;
+        prevBtn.style.opacity = prevDisabled ? "0.35" : "1";
       }
       if (nextBtn) {
-        nextBtn.disabled = currentSpread === maxSpread;
-        nextBtn.style.opacity = currentSpread === maxSpread ? "0.35" : "1";
+        const nextDisabled = isOutroOpen;
+        nextBtn.disabled = nextDisabled;
+        nextBtn.style.opacity = nextDisabled ? "0.35" : "1";
       }
 
+      const activeTabSpread = Math.min(currentSpread, 4);
       document.querySelectorAll(".chapter-tab").forEach((tab) => {
-        tab.classList.toggle("is-active", Number(tab.dataset.spread) === currentSpread);
+        tab.classList.toggle("is-active", !isOutroOpen && Number(tab.dataset.spread) === activeTabSpread);
       });
 
-      if (window.ChapterNav) window.ChapterNav.moveTo(currentSpread);
+      if (window.ChapterNav && !isOutroOpen) window.ChapterNav.moveTo(activeTabSpread);
 
       if (progressFill) {
-        const pct = Math.round((currentSpread / maxSpread) * 100);
+        const pct = isOutroOpen ? 100 : Math.round((currentSpread / maxSpread) * 100);
         if (gsap && !isReduced()) {
           gsap.to(progressFill, {
             width: pct + "%",
@@ -656,18 +678,26 @@
       }
     }
 
-    function positionBook(spread, instant) {
-      const closed = spread === 0;
+    function positionBook(spread, instant, isCoverTransition) {
+      const frontClosed = spread === 0;
+      const backClosed = spread === maxSpread;
+      const anyClosed = frontClosed || backClosed;
 
-      const targetXPercent = (!isMobile() && closed) ? -25 : 0;
-      const targetRotX = isMobile() ? 0 : (closed ? 6 : 0);
-      const targetRotY = isMobile() ? 0 : (closed ? -10 : 0);
+      const targetXPercent = isMobile() ? 0 : (frontClosed ? -25 : (backClosed ? 25 : 0));
+      const targetRotX = isMobile() ? 0 : (anyClosed ? 6 : 0);
+      const targetRotY = isMobile() ? 0 : (frontClosed ? -10 : (backClosed ? 10 : 0));
 
-      if (closed) {
-        if (instant) book.classList.add("is-closed");
+      if (anyClosed) {
+        if (instant) {
+          book.classList.toggle("is-closed", frontClosed);
+          book.classList.toggle("is-back-closed", backClosed);
+        }
       } else {
         stopFloat();
-        if (instant) book.classList.remove("is-closed");
+        if (instant) {
+          book.classList.remove("is-closed");
+          book.classList.remove("is-back-closed");
+        }
       }
 
       if (!gsap || instant || isReduced()) {
@@ -676,7 +706,7 @@
         } else {
           book.style.transform = "translateX(" + targetXPercent + "%)";
         }
-        if (closed) startFloat();
+        if (anyClosed && !isOutroOpen) startFloat();
         return;
       }
 
@@ -685,16 +715,93 @@
         rotateX: targetRotX,
         rotateY: targetRotY,
         y: 0,
-        duration: 1.05,
-        ease: "power3.inOut",
+        duration: isCoverTransition ? 1.25 : 1.05,
+        ease: isCoverTransition ? "power2.inOut" : "power3.inOut",
         overwrite: "auto",
         onComplete: () => {
-          if (currentSpread === 0 && !isFlipping) startFloat();
+          if ((currentSpread === 0 || currentSpread === maxSpread) && !isFlipping && !isOutroOpen) startFloat();
         }
       });
     }
 
+    /* ── GSAP CAMERA PAN: BACK COVER -> LEAVE A NOTE POSTCARD ── */
+
+    function enterOutro() {
+      if (!outroStage || isOutroOpen || isOutroAnimating || isFlipping) return;
+      isOutroOpen = true;
+      isOutroAnimating = true;
+      stopFloat();
+      if (backCoverSheen) backCoverSheen.style.opacity = "0";
+      refreshCounter();
+
+      outroStage.classList.add("is-active");
+      outroStage.setAttribute("aria-hidden", "false");
+
+      if (!gsap || isReduced()) {
+        if (stage) stage.style.opacity = "0";
+        outroStage.style.opacity = "1";
+        isOutroAnimating = false;
+        return;
+      }
+
+      const card = outroStage.querySelector(".postcard");
+      const postmark = outroStage.querySelector(".postmark");
+      const postage = outroStage.querySelector(".postage-box");
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          isOutroAnimating = false;
+        }
+      });
+
+      tl.to(stage, { y: "-82vh", scale: 0.9, opacity: 0, duration: 0.72, ease: "power3.inOut" }, 0)
+        .fromTo(outroStage, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 0.14);
+
+      if (card) {
+        tl.fromTo(card, { opacity: 0, y: 42, rotation: -1.6, scale: 0.94 }, { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.68, ease: "power3.out" }, 0.16);
+      }
+      if (postage) {
+        tl.fromTo(postage, { opacity: 0, scale: 0.7, y: -10 }, { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "back.out(1.8)" }, 0.52);
+      }
+      if (postmark) {
+        tl.fromTo(postmark, { opacity: 0, scale: 2.1, rotation: -28 }, { opacity: 1, scale: 1, rotation: -11, duration: 0.36, ease: "back.out(2.1)" }, 0.64);
+      }
+    }
+
+    function exitOutro(afterSpread) {
+      if (!outroStage || !isOutroOpen || isOutroAnimating) return;
+      isOutroOpen = false;
+      isOutroAnimating = true;
+      outroStage.setAttribute("aria-hidden", "true");
+      refreshCounter();
+
+      const finish = () => {
+        outroStage.classList.remove("is-active");
+        isOutroAnimating = false;
+        if (typeof afterSpread === "number" && afterSpread !== currentSpread) {
+          goToSpread(afterSpread);
+        } else if (currentSpread === 0 || currentSpread === maxSpread) {
+          startFloat();
+        }
+      };
+
+      if (!gsap || isReduced()) {
+        if (stage) stage.style.opacity = "1";
+        outroStage.style.opacity = "0";
+        finish();
+        return;
+      }
+
+      const tl = gsap.timeline({ onComplete: finish });
+      tl.to(outroStage, { opacity: 0, y: 60, duration: 0.42, ease: "power2.in" }, 0)
+        .to(stage, { y: 0, scale: 1, opacity: 1, duration: 0.72, ease: "power3.out" }, 0.1);
+    }
+
     function goToSpread(target) {
+      if (isOutroOpen) {
+        exitOutro(target);
+        return;
+      }
       target = Math.max(0, Math.min(maxSpread, target));
       if (target === currentSpread || isFlipping) return;
 
@@ -703,21 +810,30 @@
       currentSpread = target;
 
       if (coverSheen && target !== 0) coverSheen.style.opacity = "0";
-      if (target === maxSpread) syncRibbonTuck(target);
+      if (backCoverSheen && target !== maxSpread) backCoverSheen.style.opacity = "0";
+      if (target === 4) syncRibbonTuck(target);
       swayRibbon(forward);
+
+      const isCoverTransition =
+        (from === 0 && target > 0) ||
+        (target === 0 && from > 0) ||
+        (from === maxSpread && target < maxSpread) ||
+        (target === maxSpread && from < maxSpread);
 
       updateStacks(target);
       refreshCounter();
-      positionBook(target, false);
+      positionBook(target, false, isCoverTransition);
 
       if (!gsap || isReduced()) {
         book.classList.toggle("is-closed", target === 0);
+        book.classList.toggle("is-back-closed", target === maxSpread);
         leaves.forEach((leaf, i) => {
           const rot = i < target ? -180 : 0;
           if (gsap) gsap.set(leaf, { rotateY: rot });
           else leaf.style.transform = "rotateY(" + rot + "deg)";
         });
         applyRestingZIndices(target);
+        syncRibbonTuck(target);
         return;
       }
 
@@ -737,47 +853,107 @@
           syncRibbonTuck(target);
           book.classList.remove("is-flipping");
           book.classList.toggle("is-closed", target === 0);
+          book.classList.toggle("is-back-closed", target === maxSpread);
           isFlipping = false;
-          if (target === 0) startFloat();
+          if (target === 0 || target === maxSpread) startFloat();
         }
       });
 
       indices.forEach((leafIdx, step) => {
         const leaf = leaves[leafIdx];
         const glazes = leaf.querySelectorAll(".leaf-glaze");
-        const isCover = leafIdx === 0;
-        const dur = isCover ? 1.25 : 0.95;
+        const isFrontCover = leafIdx === 0;
+        const isBackCover = leafIdx === leaves.length - 1;
+        const isHardcover = isFrontCover || isBackCover;
         const startAt = step * 0.16;
 
         tl.call(() => {
           leaf.style.zIndex = String(50 + step);
-          playPageFlipSound(isCover);
+          playPageFlipSound(isHardcover);
         }, null, startAt);
 
-        /* Reveal/hide left board right as the cover crosses 90deg so there is zero left-side glitch */
-        if (isCover) {
-          tl.call(() => {
-            book.classList.toggle("is-closed", !forward);
-          }, null, startAt + dur * 0.52);
+        if (isHardcover) {
+          const liftDur = forward ? 0.56 : 0.54;
+          const landDur = forward ? 0.78 : 0.66;
+          const totalDur = liftDur + landDur;
+
+          if (isFrontCover) {
+            tl.call(() => {
+              book.classList.toggle("is-closed", !forward);
+            }, null, startAt + liftDur + 0.04);
+          } else if (isBackCover) {
+            tl.call(() => {
+              book.classList.toggle("is-back-closed", forward);
+            }, null, startAt + liftDur + 0.04);
+          }
+
+          if (forward) {
+            tl.to(leaf, { rotateY: -84, duration: liftDur, ease: "power2.in" }, startAt);
+            tl.to(leaf, { rotateY: -180, duration: landDur, ease: "power3.out" }, startAt + liftDur);
+
+            if (isFrontCover && coverCastShadow) {
+              tl.fromTo(
+                coverCastShadow,
+                { opacity: 0.75, scaleX: 1 },
+                { opacity: 0.34, scaleX: 0.62, duration: liftDur, ease: "power1.in" },
+                startAt
+              ).to(
+                coverCastShadow,
+                { opacity: 0, scaleX: 0.2, duration: landDur * 0.75, ease: "power2.out" },
+                startAt + liftDur
+              );
+            }
+
+            tl.to(book, { y: 2.5, duration: 0.12, ease: "power2.out" }, startAt + totalDur - 0.12)
+              .to(book, { y: 0, duration: 0.24, ease: "power2.out" }, startAt + totalDur);
+          } else {
+            tl.to(leaf, { rotateY: -94, duration: liftDur, ease: "power2.in" }, startAt);
+            tl.to(leaf, { rotateY: 0, duration: landDur, ease: "power2.out" }, startAt + liftDur);
+
+            if (isFrontCover && coverCastShadow) {
+              tl.fromTo(
+                coverCastShadow,
+                { opacity: 0, scaleX: 0.25 },
+                { opacity: 0.42, scaleX: 0.72, duration: liftDur, ease: "power1.in" },
+                startAt
+              ).to(
+                coverCastShadow,
+                { opacity: 0.82, scaleX: 1, duration: landDur * 0.85, ease: "power2.in" },
+                startAt + liftDur
+              ).set(coverCastShadow, { opacity: 0 }, startAt + totalDur);
+            }
+
+            tl.to(book, { y: 3, duration: 0.11, ease: "power2.in" }, startAt + totalDur - 0.11)
+              .to(book, { y: 0, duration: 0.26, ease: "power2.out" }, startAt + totalDur);
+          }
+
+          if (deskShadow) {
+            tl.to(deskShadow, { opacity: 0.74, duration: liftDur, ease: "sine.inOut" }, startAt)
+              .to(deskShadow, { opacity: 1, duration: landDur, ease: "power2.out" }, startAt + liftDur);
+          }
+
+          tl.to(glazes, { opacity: 0.88, duration: liftDur, ease: "power1.in" }, startAt)
+            .to(glazes, { opacity: 0, duration: landDur, ease: "power1.out" }, startAt + liftDur);
+        } else {
+          const dur = 0.95;
+          tl.to(leaf, {
+            rotateY: forward ? -180 : 0,
+            duration: dur,
+            ease: "power2.inOut"
+          }, startAt);
+
+          tl.to(glazes, {
+            opacity: 0.85,
+            duration: dur * 0.45,
+            ease: "power1.in"
+          }, startAt);
+
+          tl.to(glazes, {
+            opacity: 0,
+            duration: dur * 0.55,
+            ease: "power1.out"
+          }, startAt + dur * 0.45);
         }
-
-        tl.to(leaf, {
-          rotateY: forward ? -180 : 0,
-          duration: dur,
-          ease: "power2.inOut"
-        }, startAt);
-
-        tl.to(glazes, {
-          opacity: 0.85,
-          duration: dur * 0.45,
-          ease: "power1.in"
-        }, startAt);
-
-        tl.to(glazes, {
-          opacity: 0,
-          duration: dur * 0.55,
-          ease: "power1.out"
-        }, startAt + dur * 0.45);
       });
     }
 
@@ -797,35 +973,100 @@
     positionBook(startSpread, true);
     refreshCounter();
 
-    /* Interactive 3D tilt + hardcover foil sheen ONLY when closed (Spread 0); locked steady once opened! */
+    /* Interactive 3D tilt + soft hardcover sheen when closed (Front Cover 0 or Back Cover 5) */
     if (gsap && stage && !isReduced()) {
       const quickRotY = gsap.quickTo(book, "rotateY", { duration: 0.5, ease: "power2.out" });
       const quickRotX = gsap.quickTo(book, "rotateX", { duration: 0.5, ease: "power2.out" });
 
       stage.addEventListener("pointermove", (e) => {
-        if (isMobile() || isFlipping || currentSpread !== 0 || isDraggingRibbon) return;
+        const onClosedCover = currentSpread === 0 || currentSpread === maxSpread;
+        if (isMobile() || isFlipping || !onClosedCover || isDraggingRibbon || isOutroOpen) return;
         const rect = stage.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        quickRotY(-10 + nx * 16);
+        const baseY = currentSpread === 0 ? -10 : 10;
+        quickRotY(baseY + nx * 16);
         quickRotX(6 - ny * 10);
 
-        if (coverSheen) {
+        const activeSheen = currentSpread === 0 ? coverSheen : backCoverSheen;
+        if (activeSheen) {
           const sx = Math.round(((nx + 1) / 2) * 100);
           const sy = Math.round(((ny + 1) / 2) * 100);
           const angle = Math.round(115 + nx * 24 - ny * 12);
-          coverSheen.style.setProperty("--sheen-x", sx + "%");
-          coverSheen.style.setProperty("--sheen-y", sy + "%");
-          coverSheen.style.setProperty("--sheen-angle", angle + "deg");
-          coverSheen.style.opacity = "1";
+          activeSheen.style.setProperty("--sheen-x", sx + "%");
+          activeSheen.style.setProperty("--sheen-y", sy + "%");
+          activeSheen.style.setProperty("--sheen-angle", angle + "deg");
+          activeSheen.style.opacity = "1";
         }
       });
 
       stage.addEventListener("pointerleave", () => {
-        if (isMobile() || isFlipping || currentSpread !== 0) return;
-        quickRotY(-10);
+        const onClosedCover = currentSpread === 0 || currentSpread === maxSpread;
+        if (isMobile() || isFlipping || !onClosedCover || isOutroOpen) return;
+        quickRotY(currentSpread === 0 ? -10 : 10);
         quickRotX(6);
         if (coverSheen) coverSheen.style.opacity = "0";
+        if (backCoverSheen) backCoverSheen.style.opacity = "0";
+      });
+    }
+
+    if (scrollToOutroBtn) scrollToOutroBtn.addEventListener("click", (e) => { e.stopPropagation(); enterOutro(); });
+    if (outroBackBookBtn) outroBackBookBtn.addEventListener("click", () => exitOutro());
+    if (outroFrontCoverBtn) outroFrontCoverBtn.addEventListener("click", () => exitOutro(0));
+
+    const pcFrontCoverBtn = document.getElementById("pcFrontCoverBtn");
+    if (pcFrontCoverBtn) pcFrontCoverBtn.addEventListener("click", () => exitOutro(0));
+
+    /* Postcard submit -> Flask POST /api/postcard (with automatic mailto fallback if run statically) */
+    const postcardForm = document.getElementById("postcardForm");
+    if (postcardForm) {
+      const pcStatus = document.getElementById("pcStatus");
+      const pcSubmitBtn = document.getElementById("pcSubmitBtn");
+
+      postcardForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("pcName");
+        const msgEl = document.getElementById("pcMsg");
+        const name = (nameEl?.value || "").trim();
+        const message = (msgEl?.value || "").trim();
+        if (!name || !message) return;
+
+        const isId = currentLang === "id";
+        if (pcStatus) {
+          pcStatus.classList.remove("is-error");
+          pcStatus.textContent = isId ? "Mengirim kartu pos..." : "Sending postcard...";
+        }
+        if (pcSubmitBtn) pcSubmitBtn.disabled = true;
+
+        try {
+          const res = await fetch("/api/postcard", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, message })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || "API unavailable");
+
+          if (pcStatus) {
+            pcStatus.textContent = isId
+              ? "Kartu pos terkirim & tersimpan! Terima kasih ✉️"
+              : "Postcard sent & saved! Thank you ✉️";
+          }
+          if (nameEl) nameEl.value = "";
+          if (msgEl) msgEl.value = "";
+        } catch {
+          /* Static preview fallback: open default mail client */
+          const subject = encodeURIComponent("Postcard from " + name + " (razorcode.xyz)");
+          const body = encodeURIComponent("Hi Hafid,\n\n" + message + "\n\n— " + name);
+          if (pcStatus) {
+            pcStatus.textContent = isId
+              ? "Membuka aplikasi email..."
+              : "Opening your email app...";
+          }
+          window.location.href = "mailto:hafid16206@gmail.com?subject=" + subject + "&body=" + body;
+        } finally {
+          if (pcSubmitBtn) pcSubmitBtn.disabled = false;
+        }
       });
     }
 
@@ -854,26 +1095,34 @@
       }
     });
 
-    if (prevBtn) prevBtn.addEventListener("click", () => goToSpread(currentSpread - 1));
-    if (nextBtn) nextBtn.addEventListener("click", () => goToSpread(currentSpread + 1));
+    if (prevBtn) prevBtn.addEventListener("click", () => (isOutroOpen ? exitOutro() : goToSpread(currentSpread - 1)));
+    if (nextBtn) nextBtn.addEventListener("click", () => {
+      if (isOutroOpen) return;
+      if (currentSpread === maxSpread) enterOutro();
+      else goToSpread(currentSpread + 1);
+    });
 
-    /* Mouse wheel / trackpad scroll up & down to open, flip pages, and close book directly */
+    /* Mouse wheel / trackpad scroll up & down to open, flip pages, close to back cover, and pan into Outro */
     let lastWheelTurn = 0;
-    if (stage) {
-      stage.addEventListener("wheel", (e) => {
-        if (Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-        e.preventDefault();
-        const now = Date.now();
-        if (isFlipping || now - lastWheelTurn < 650) return;
-        lastWheelTurn = now;
+    const handleDeskWheel = (e) => {
+      if (Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (isFlipping || isOutroAnimating || now - lastWheelTurn < 650) return;
+      lastWheelTurn = now;
 
-        if (e.deltaY > 0) {
-          goToSpread(currentSpread + 1);
-        } else {
-          goToSpread(currentSpread - 1);
-        }
-      }, { passive: false });
-    }
+      if (e.deltaY > 0) {
+        if (isOutroOpen) return;
+        if (currentSpread === maxSpread) enterOutro();
+        else goToSpread(currentSpread + 1);
+      } else {
+        if (isOutroOpen) exitOutro();
+        else goToSpread(currentSpread - 1);
+      }
+    };
+
+    if (stage) stage.addEventListener("wheel", handleDeskWheel, { passive: false });
+    if (outroStage) outroStage.addEventListener("wheel", handleDeskWheel, { passive: false });
 
     /* Mobile / touch horizontal swipe to flip pages */
     let touchStartX = 0;
@@ -897,11 +1146,13 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight") {
-        goToSpread(currentSpread + 1);
-      } else if (e.key === "ArrowLeft") {
-        goToSpread(currentSpread - 1);
-      } else if ((e.key === "Enter" || e.key === " ") && currentSpread === 0) {
+      if (e.key === "ArrowRight" || (e.key === "ArrowDown" && currentSpread === maxSpread)) {
+        if (!isOutroOpen && currentSpread === maxSpread) enterOutro();
+        else if (!isOutroOpen) goToSpread(currentSpread + 1);
+      } else if (e.key === "ArrowLeft" || (e.key === "ArrowUp" && isOutroOpen)) {
+        if (isOutroOpen) exitOutro();
+        else goToSpread(currentSpread - 1);
+      } else if ((e.key === "Enter" || e.key === " ") && currentSpread === 0 && !isOutroOpen) {
         e.preventDefault();
         goToSpread(1);
       }
@@ -1043,8 +1294,8 @@
 
     const gsap = window.gsap;
     const colors = {
-      green:  { text: "#34a853", bg: "rgba(52, 168, 83, 0.16)",  border: "rgba(52, 168, 83, 0.42)",  shadow: "0 4px 16px rgba(52, 168, 83, 0.22)" },
-      blue:   { text: "#4285f4", bg: "rgba(66, 133, 244, 0.16)", border: "rgba(66, 133, 244, 0.42)", shadow: "0 4px 16px rgba(66, 133, 244, 0.22)" },
+      green: { text: "#34a853", bg: "rgba(52, 168, 83, 0.16)", border: "rgba(52, 168, 83, 0.42)", shadow: "0 4px 16px rgba(52, 168, 83, 0.22)" },
+      blue: { text: "#4285f4", bg: "rgba(66, 133, 244, 0.16)", border: "rgba(66, 133, 244, 0.42)", shadow: "0 4px 16px rgba(66, 133, 244, 0.22)" },
       purple: { text: "#8b5cf6", bg: "rgba(139, 92, 246, 0.16)", border: "rgba(139, 92, 246, 0.42)", shadow: "0 4px 16px rgba(139, 92, 246, 0.22)" }
     };
 
@@ -1294,12 +1545,12 @@
     banner.setAttribute("aria-label", "Cookie notice");
     banner.innerHTML =
       '<div class="cookie-copy">' +
-        '<span class="cookie-title" data-i18n="cookie_title">' + (t.cookie_title || "Cookies & Local Storage") + '</span>' +
-        '<p class="cookie-text" data-i18n="cookie_text">' + (t.cookie_text || "This site only stores small local preferences (theme and language). No ads or third-party trackers.") + '</p>' +
+      '<span class="cookie-title" data-i18n="cookie_title">' + (t.cookie_title || "Cookies & Local Storage") + '</span>' +
+      '<p class="cookie-text" data-i18n="cookie_text">' + (t.cookie_text || "This site only stores small local preferences (theme and language). No ads or third-party trackers.") + '</p>' +
       '</div>' +
       '<div class="cookie-actions">' +
-        '<button type="button" class="btn-book" id="cookieDecline" data-i18n="cookie_decline">' + (t.cookie_decline || "Decline") + '</button>' +
-        '<button type="button" class="btn-book btn-book--accent" id="cookieAccept" data-i18n="cookie_accept">' + (t.cookie_accept || "Accept") + '</button>' +
+      '<button type="button" class="btn-book" id="cookieDecline" data-i18n="cookie_decline">' + (t.cookie_decline || "Decline") + '</button>' +
+      '<button type="button" class="btn-book btn-book--accent" id="cookieAccept" data-i18n="cookie_accept">' + (t.cookie_accept || "Accept") + '</button>' +
       '</div>';
 
     document.body.appendChild(banner);
