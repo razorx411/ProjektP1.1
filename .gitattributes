@@ -1,8 +1,8 @@
-# Tandai library pihak ketiga agar GitHub Linguist menghitung bahasa kode asli proyek
-js/vendor/** linguist-vendored
+# Exclude third-party vendored libraries from GitHub language statistics
+js/vendor/* linguist-vendored
 *.min.js linguist-vendored
 *.min.css linguist-vendored
 
-# Pastikan file Python & HTML terdeteksi konsisten
-*.py linguist-language=Python
+# Ensure Python backend & Jinja2 templates are detected accurately
+*.py linguist-detectable=true
 templates/*.html linguist-detectable=true
