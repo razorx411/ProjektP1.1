@@ -2,6 +2,7 @@
   "rewrites": [
     { "source": "/", "destination": "/me.html" },
     { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/work/:slug", "destination": "/work.html" },
     { "source": "/api/(.*)", "destination": "/api/index.py" }
   ]
 }

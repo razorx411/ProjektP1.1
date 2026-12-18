@@ -1,10 +1,310 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
+
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=me.html#works" />
-  <title>Works — Hafid Fathurrohman</title>
-  <script>window.location.replace("me.html#works");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — Hafid Fathurrohman</title>
+  <meta name="description" id="metaDesc" content="Detailed engineering case study by Hafid Fathurrohman." />
+  <link rel="canonical" id="canonicalLink" href="https://razorcode.xyz/work.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" id="ogTitle" content="Case Study — Hafid Fathurrohman" />
+  <meta property="og:description" id="ogDesc" content="Problem, role, technical decisions, results, and lessons learned." />
+  <meta property="og:image" content="https://razorcode.xyz/assets/images/test1.png" />
+  <link rel="icon" type="image/png" href="/assets/icons/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #edf2fa;
+      --paper: #ffffff;
+      --paper-2: #f4f7fc;
+      --fg: #181a1f;
+      --fg2: #4b5263;
+      --muted: #6e778a;
+      --border: rgba(24, 26, 31, 0.11);
+      --accent: #4f46e5;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #10131c;
+      --paper: #161a24;
+      --paper-2: #1d2230;
+      --fg: #eef1f7;
+      --fg2: #b5bdd0;
+      --muted: #848ea6;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #818cf8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .cs-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .cs-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .cs-link {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .cs-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .cs-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: clamp(1.5rem, 3.5vw, 2.5rem);
+      box-shadow: 0 20px 50px rgba(15, 20, 35, 0.08);
+    }
+
+    [data-theme="dark"] .cs-card { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+
+    .cs-meta {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .cs-title {
+      font-size: clamp(1.65rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 0.85rem;
+    }
+
+    .cs-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .cs-metric-pill {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      background: var(--paper-2);
+      border: 1px solid var(--border);
+      color: var(--fg2);
+    }
+
+    .cs-visual {
+      width: 100%;
+      aspect-ratio: 16 / 6;
+      max-height: 220px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--paper-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      margin-bottom: 1.65rem;
+      overflow: hidden;
+    }
+
+    .cs-visual img {
+      max-height: 82%;
+      max-width: 78%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .cs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.35rem 1.75rem;
+      margin-bottom: 1.65rem;
+    }
+
+    @media (max-width: 640px) {
+      .cs-grid { grid-template-columns: 1fr; }
+    }
+
+    .cs-sec-label {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .cs-sec-body {
+      font-size: 0.92rem;
+      color: var(--fg2);
+      line-height: 1.68;
+    }
+
+    .cs-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .cs-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.56rem 1.05rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      color: var(--fg);
+      background: transparent;
+    }
+
+    .cs-btn--primary {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .cs-fallback {
+      padding: 2rem 0;
+      text-align: center;
+      color: var(--fg2);
+    }
+  </style>
 </head>
-<body></body>
+
+<body>
+  <main class="cs-shell">
+    <nav class="cs-topbar">
+      <a href="/me.html#works" id="backBookLink" class="cs-link">← Back to Book</a>
+      <span class="cs-meta" style="margin:0;">RAZORCODE.XYZ · CASE STUDY</span>
+    </nav>
+
+    <article class="cs-card" id="csCard">
+      <div class="cs-fallback">Loading case study...</div>
+    </article>
+  </main>
+
+  <script src="/js/content-store.js"></script>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch { /* ignore */ }
+
+      const isFile = window.location.protocol === "file:";
+      const backLink = document.getElementById("backBookLink");
+      if (isFile && backLink) backLink.href = "me.html#works";
+
+      const lang = (function () {
+        try { return localStorage.getItem("lang") === "id" ? "id" : "en"; } catch { return "en"; }
+      })();
+      const isId = lang === "id";
+      document.documentElement.lang = lang;
+      if (backLink) backLink.textContent = isId ? "← Kembali ke Buku" : "← Back to Book";
+
+      const params = new URLSearchParams(window.location.search);
+      const pathMatch = window.location.pathname.match(/\/work\/([^/]+)/i);
+      const slug = (params.get("slug") || (pathMatch && pathMatch[1]) || "").toLowerCase();
+
+      const store = window.ContentStore ? window.ContentStore.load() : { works: [] };
+      const works = store.works || [];
+      const work = works.find((w) => (w.slug || w.id || "").toLowerCase() === slug) || works[0];
+
+      const card = document.getElementById("csCard");
+      if (!work) {
+        card.innerHTML = '<div class="cs-fallback">' + (isId ? "Konten sementara tidak tersedia." : "Content temporarily unavailable.") + '</div>';
+        return;
+      }
+
+      const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const d = work.detail || {};
+      const pick = (enVal, idVal) => (isId ? (idVal || enVal) : (enVal || idVal)) || "";
+
+      document.title = work.title + " — Case Study · Hafid Fathurrohman";
+      const descText = pick(work.desc_en, work.desc_id);
+      const metaDesc = document.getElementById("metaDesc");
+      const ogTitle = document.getElementById("ogTitle");
+      const ogDesc = document.getElementById("ogDesc");
+      const canon = document.getElementById("canonicalLink");
+      if (metaDesc) metaDesc.setAttribute("content", descText);
+      if (ogTitle) ogTitle.setAttribute("content", document.title);
+      if (ogDesc) ogDesc.setAttribute("content", descText);
+      if (canon) canon.setAttribute("href", "https://razorcode.xyz/work/" + encodeURIComponent(work.slug || work.id));
+
+      const labels = isId
+        ? { problem: "Masalah", role: "Peran & Kontribusi", process: "Proses", decisions: "Keputusan Teknis", result: "Hasil & Angka", lessons: "Pelajaran" }
+        : { problem: "Problem", role: "Role & Contribution", process: "Process", decisions: "Technical Decisions", result: "Results & Metrics", lessons: "Lessons Learned" };
+
+      const imgSrc = work.image ? (isFile ? work.image : "/" + work.image.replace(/^\/+/, "")) : "";
+      const visualHtml = imgSrc
+        ? '<div class="cs-visual"><img src="' + esc(imgSrc) + '" alt="' + esc(work.title) + '"></div>'
+        : "";
+
+      const metricsRaw = pick(work.metrics_en, work.metrics_id);
+      const pills = metricsRaw ? metricsRaw.split("·").map((m) => '<span class="cs-metric-pill">' + esc(m.trim()) + '</span>').join("") : "";
+      const duration = pick(work.duration_en, work.duration_id);
+
+      const sections = [
+        [labels.problem, pick(d.problem_en, d.problem_id) || descText],
+        [labels.role, pick(d.role_en, d.role_id)],
+        [labels.process, pick(d.process_en, d.process_id)],
+        [labels.decisions, pick(d.decisions_en, d.decisions_id)],
+        [labels.result, pick(d.result_en, d.result_id) || pick(work.outcome_en, work.outcome_id)],
+        [labels.lessons, pick(d.lessons_en, d.lessons_id)]
+      ].filter(([, body]) => body);
+
+      card.innerHTML =
+        '<p class="cs-meta">' + esc(work.status) + ' · ' + esc(work.year) + (duration ? ' · ' + esc(duration) : '') + '</p>' +
+        '<h1 class="cs-title">' + esc(work.title) + '</h1>' +
+        '<div class="cs-metrics"><span class="cs-metric-pill">' + esc(work.stack) + '</span>' + pills + '</div>' +
+        visualHtml +
+        '<div class="cs-grid">' +
+          sections.map(([title, body]) =>
+            '<section><h2 class="cs-sec-label">' + esc(title) + '</h2><p class="cs-sec-body">' + esc(body) + '</p></section>'
+          ).join("") +
+        '</div>' +
+        '<div class="cs-actions">' +
+          (work.demoUrl ? '<a href="' + esc(work.demoUrl) + '" target="_blank" rel="noopener" class="cs-btn cs-btn--primary">Live Demo ↗</a>' : '') +
+          (work.repoUrl ? '<a href="' + esc(work.repoUrl) + '" target="_blank" rel="noopener" class="cs-btn">Source Code ↗</a>' : '') +
+        '</div>';
+    })();
+  </script>
+</body>
+
 </html>

@@ -4,9 +4,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Hafid Fathurrohman — Interactive 3D Book Portfolio." />
-  <title>Hafid Fathurrohman</title>
-  <link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+  <meta name="description"
+    content="Hafid Fathurrohman — I build small systems to understand how people, data, and messy interfaces fit together." />
+  <title>Hafid Fathurrohman — 3D Book Portfolio</title>
+  <link rel="canonical" href="https://razorcode.xyz/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://razorcode.xyz/" />
+  <meta property="og:title" content="Hafid Fathurrohman — 3D Book Portfolio" />
+  <meta property="og:description"
+    content="I build small systems to understand how people, data, and messy interfaces fit together." />
+  <meta property="og:image" content="https://razorcode.xyz/assets/images/test1.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hafid Fathurrohman — 3D Book Portfolio" />
+  <meta name="twitter:description"
+    content="Interactive 3D book monograph with case studies, field notes, and changelog." />
+  <meta name="twitter:image" content="https://razorcode.xyz/assets/images/test1.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/favicon.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,20 +33,55 @@
 
 <body>
 
-  <!-- Mobile Not-Supported Gate (Desktop-only portfolio) -->
-  <div class="mobile-gate" id="mobileGate" role="alert">
-    <div class="mobile-gate-card">
-      <img src="assets/icons/sad.gif" alt="Not supported on mobile" class="mobile-gate-gif" />
-      <span class="mobile-gate-pill" data-i18n="mobile_badge">Desktop Only</span>
-      <h1 class="mobile-gate-title" data-i18n="mobile_title">Not Supported on Mobile</h1>
-      <p class="mobile-gate-text" data-i18n="mobile_body">This interactive 3D book portfolio is designed exclusively for
-        desktop screens. Please open it on a laptop or PC for the full experience.</p>
-      <div class="mobile-gate-links">
-        <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
-        <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener"
-          class="text-link">LinkedIn ↗</a>
-        <a href="mailto:hafid16206@gmail.com" class="text-link">Email ↗</a>
+  <!-- Clean Mobile Card Reader Fallback (<= 860px, no 3D overhead) -->
+  <div class="mobile-gate" id="mobileGate" aria-label="Mobile Reader View">
+    <header class="mobile-topbar">
+      <span class="mobile-brand">Hafid Fathurrohman</span>
+      <div class="mobile-controls">
+        <button type="button" id="mobileLangToggle" class="mobile-ctrl-btn" aria-label="Switch language">EN</button>
+        <button type="button" id="mobileThemeToggle" class="mobile-ctrl-btn" aria-label="Toggle theme">Dark</button>
       </div>
+    </header>
+
+    <div class="mobile-reader">
+      <div class="mobile-banner">
+        <span class="mobile-gate-pill" data-i18n="mobile_badge">Mobile Reader</span>
+        <p class="mobile-banner-text" data-i18n="mobile_body">Open on desktop for the full interactive 3D book experience.</p>
+      </div>
+
+      <section class="mobile-card" id="mobileAboutCard">
+        <div class="profile-row" style="margin-bottom:0.75rem;">
+          <div class="profile-avatar">
+            <img src="assets/images/avatar.jpg" alt="Hafid Fathurrohman">
+          </div>
+          <div class="profile-meta">
+            <h1 class="profile-name" id="mobileProfileName">Hafid Fathurrohman</h1>
+            <p class="profile-sub" id="mobileProfileRole" data-i18n="profile_role">Information Systems · UPN Veteran Jatim</p>
+          </div>
+        </div>
+        <p class="mobile-bio" id="mobileProfileBio" data-i18n="about_bio_short"></p>
+        <div class="mobile-gate-links">
+          <a href="https://github.com/razorx411" target="_blank" rel="noopener" class="text-link">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/hafid-fathurrohman-99455b325" target="_blank" rel="noopener"
+            class="text-link">LinkedIn ↗</a>
+          <a href="mailto:hafid16206@gmail.com" class="text-link">Email ↗</a>
+        </div>
+      </section>
+
+      <section class="mobile-card">
+        <h2 class="mobile-sec-title" data-i18n="heading_featured">Selected Works</h2>
+        <div id="mobileWorksList" class="mobile-stack"></div>
+      </section>
+
+      <section class="mobile-card">
+        <h2 class="mobile-sec-title" data-i18n="heading_articles">Articles &amp; Notes</h2>
+        <div id="mobileArticlesList" class="mobile-stack"></div>
+      </section>
+
+      <footer class="mobile-footer">
+        <span>© 2026 Hafid Fathurrohman · v1.1.03</span>
+        <a href="https://github.com/razorx411/ProjektP1.1" target="_blank" rel="noopener" class="text-link">Source Code ↗</a>
+      </footer>
     </div>
   </div>
 
@@ -87,7 +137,8 @@
     </header>
 
     <main class="book-stage" id="bookStage">
-      <div class="book-3d is-closed" id="book3d">
+      <div class="book-motion is-cover" id="bookMotion">
+        <div class="book-3d is-closed" id="book3d">
 
         <div class="book-desk-shadow" aria-hidden="true"></div>
 
@@ -115,7 +166,8 @@
                 <p class="cover-kicker" data-i18n="cover_edition">Vol. I · Personal Edition</p>
                 <h1 class="cover-title">Hafid<br />Fathurrohman</h1>
                 <div class="cover-rule"></div>
-                <p class="cover-sub" data-i18n="cover_subtitle">Selected works, notes, and late-night experiments.</p>
+                <p class="cover-sub" data-i18n="cover_subtitle">I build small systems to understand how people, data,
+                  and messy interfaces fit together.</p>
               </div>
 
               <div class="cover-art-box">
@@ -190,7 +242,7 @@
                   </div>
                   <div class="info-row">
                     <span class="info-k">Backend &amp; Data</span>
-                    <span>MySQL, Postgre, Python, Java, Express, Laravel</span>
+                    <span>MySQL, PostgreSQL, Python, Java, Express, Laravel</span>
                   </div>
                   <div class="info-row">
                     <span class="info-k">Systems</span>
@@ -198,7 +250,7 @@
                   </div>
                   <div class="info-row">
                     <span class="info-k" data-i18n="meta_learning">Currently Learning</span>
-                    <span data-i18n="meta_learning_v">Express Advanced, NodeJS %amp; NextJS </span>
+                    <span data-i18n="meta_learning_v">Express Advanced, NodeJS &amp; NextJS</span>
                   </div>
                 </div>
 
@@ -266,21 +318,23 @@
 
                 <div class="stack-block">
                   <div class="page-running-head" style="margin-bottom:0.35rem;">
-                    <span data-i18n="lab_heading">Late-Night Lab</span>
-                    <span>EXP</span>
+                    <span data-i18n="now_heading">Now &amp; Changelog</span>
+                    <span>DEC 2026</span>
                   </div>
-                  <div class="info-table" style="margin-bottom:0;">
+                  <p class="now-summary" id="nowSummaryText" data-i18n="now_body">Currently building Flask &amp; PostgreSQL backends,
+                    refining AksaraLoka's script rules, and open to backend or full-stack internships.</p>
+                  <div class="info-table" id="changelogTable" style="margin-bottom:0;">
                     <div class="info-row">
-                      <span class="info-k">3D Book</span>
-                      <span data-i18n="lab_1">Vanilla JS, GSAP &amp; Matter.js</span>
+                      <span class="info-k">v1.1.03</span>
+                      <span data-i18n="cl_1">Flask SQLite API, mobile reader &amp; structured essays</span>
                     </div>
                     <div class="info-row">
-                      <span class="info-k">Server Lab</span>
-                      <span data-i18n="lab_2">Nginx, Docker &amp; Linux Automation</span>
+                      <span class="info-k">v1.1</span>
+                      <span data-i18n="cl_2">Rebuilt portfolio as a 3D desk book with 2-page notes</span>
                     </div>
                     <div class="info-row">
-                      <span class="info-k">2D Games</span>
-                      <span data-i18n="lab_3">Game Loops &amp; State Machines</span>
+                      <span class="info-k">v1.0</span>
+                      <span data-i18n="cl_3">First static personal site on razorcode.xyz</span>
                     </div>
                   </div>
                 </div>
@@ -402,11 +456,11 @@
                 <div class="info-table">
                   <div class="info-row">
                     <span class="info-k" data-i18n="info_version_label">Version</span>
-                    <span>v1.1.02s</span>
+                    <span>v1.1.03</span>
                   </div>
                   <div class="info-row">
                     <span class="info-k" data-i18n="info_updated_label">Last Update</span>
-                    <span data-i18n="info_updated_val">12 Dec 2026</span>
+                    <span data-i18n="info_updated_val">18 Dec 2026</span>
                   </div>
                 </div>
 
@@ -481,7 +535,7 @@
                   <rect x="168" y="0" width="1" height="34" />
                   <rect x="172" y="0" width="2" height="34" />
                 </svg>
-                <span class="isbn-code">ISBN 978-623-0411-02-6 · v1.1.02s</span>
+                <span class="isbn-code">ISBN 978-623-0411-03-6 · v1.1.03</span>
               </div>
 
               <div class="cover-footer">
@@ -533,6 +587,7 @@
 
         </div>
       </div>
+      </div>
     </main>
 
     <!-- Outro Stage (Revealed via GSAP camera pan when scrolling down past Back Cover — Leave a Note Postcard) -->
@@ -572,7 +627,7 @@
               </div>
               <div class="postage-box">
                 <span>AIR MAIL</span>
-                <strong>1.1.02s</strong>
+                <strong>1.1.03</strong>
               </div>
             </div>
 
@@ -657,7 +712,7 @@
           <img src="assets/icons/info.png" alt="" aria-hidden="true">
           <div>
             <h2 class="info-modal-title" id="infoModalTitle" data-i18n="info_modal_title">About This Book</h2>
-            <p class="info-modal-ver" data-i18n="info_modal_ver">Version 1.1.02s · Last Update: 12 Dec 2026</p>
+            <p class="info-modal-ver" data-i18n="info_modal_ver">Version 1.1.03 · Last Update: 18 Dec 2026</p>
           </div>
         </div>
         <button type="button" class="info-close-btn" id="infoCloseBtn" aria-label="Close">×</button>
@@ -732,7 +787,7 @@
         <div>
           <span class="wip-pill">
             <span class="wip-dot" aria-hidden="true"></span>
-            <span data-i18n="wip_badge">Release · v1.1.02s</span>
+            <span data-i18n="wip_badge">Release · v1.1.03</span>
           </span>
           <h2 class="info-modal-title" id="wipModalTitle" style="margin-top:0.5rem;" data-i18n="wip_title">Still Under
             Construction</h2>
@@ -763,6 +818,7 @@
   <script src="js/i18n/en.js"></script>
   <script src="js/i18n/id.js"></script>
   <script src="js/content-store.js"></script>
+  <script src="js/renderers.js"></script>
   <script src="js/vendor/gsap.min.js"></script>
   <script src="js/vendor/matter.min.js"></script>
   <script src="js/main.js"></script>

@@ -18,10 +18,12 @@
   function updateThemeButtonLabel() {
     const label = document.getElementById("themeLabel");
     const icon = document.getElementById("themeIcon");
+    const mobileThemeBtn = document.getElementById("mobileThemeToggle");
     if (!window.TRANSLATIONS) return;
     const t = window.TRANSLATIONS[currentLang] || window.TRANSLATIONS.en;
     const isLight = currentTheme === "light";
     if (label) label.textContent = isLight ? t.theme_dark : t.theme_light;
+    if (mobileThemeBtn) mobileThemeBtn.textContent = isLight ? t.theme_dark : t.theme_light;
     if (icon) icon.src = isLight ? "assets/icons/moon.png" : "assets/icons/day-mode.png";
   }
 
@@ -34,67 +36,17 @@
 
   let currentArticleIdx = 0;
 
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  const R = window.BookRenderers || {};
+  const escapeHtml = R.escapeHtml || ((s) => String(s || ""));
+  const sanitizeArticleHtml = R.sanitizeArticleHtml || ((s) => String(s || ""));
+  const renderStructuredBlocks = R.renderStructuredBlocks || (() => "");
 
   function getStoreData() {
     return window.ContentStore ? window.ContentStore.load() : { profile: {}, works: [], articles: [] };
   }
 
   function renderWorkCard(w, t) {
-    const isId = currentLang === "id";
-    const statusLabel = w.status === "In Progress"
-      ? (t.proj_ongoing || "In Progress")
-      : (t.proj_finished || "Finished");
-    const desc = (isId ? w.desc_id : w.desc_en) || w.desc_en || "";
-    const linkLabel = w.repoUrl && w.repoUrl.includes("/" + w.title)
-      ? (t.p_view || "View Repo →")
-      : (t.p_view || "View →");
-
-    let frameHtml = "";
-    if (w.image) {
-      const cls = w.frameStyle === "loka"
-        ? "work-frame work-frame--loka"
-        : w.frameStyle === "notebeans"
-          ? "work-frame work-frame--notebeans"
-          : "work-frame";
-      frameHtml = '<div class="' + cls + '"><img src="' + escapeHtml(w.image) + '" alt="' + escapeHtml(w.title) + '"></div>';
-    } else {
-      const slug = escapeHtml((w.id || w.title || "app").toLowerCase().replace(/\s+/g, "-"));
-      const stackFirst = escapeHtml((w.stack || "sandbox").split("·")[0].trim().toLowerCase());
-      frameHtml =
-        '<div class="work-frame work-frame--code" aria-hidden="true">' +
-        '<div class="work-code-preview">' +
-        '<div><span class="wc-dim">$</span> <span class="wc-accent">' + stackFirst + '</span> run ' + slug + '</div>' +
-        '<div><span class="wc-dim">&gt;</span> loading prompt pipeline &amp; local tools...</div>' +
-        '<div><span class="wc-ok">ready</span> <span class="wc-dim">· interactive sandbox active</span></div>' +
-        '</div>' +
-        '</div>';
-    }
-
-    const linkHtml = w.repoUrl
-      ? '<a href="' + escapeHtml(w.repoUrl) + '" target="_blank" rel="noopener" class="text-link">' + escapeHtml(linkLabel) + '</a>'
-      : "";
-
-    return (
-      '<article class="work-entry">' +
-      '<div class="work-head">' +
-      '<h3 class="work-title">' + escapeHtml(w.title) + '</h3>' +
-      '<span class="work-meta">' + escapeHtml(statusLabel) + (w.year ? ' · ' + escapeHtml(w.year) : '') + '</span>' +
-      '</div>' +
-      frameHtml +
-      '<p class="work-desc">' + escapeHtml(desc) + '</p>' +
-      '<div class="work-foot">' +
-      '<span class="work-stack-line">' + escapeHtml(w.stack) + '</span>' +
-      linkHtml +
-      '</div>' +
-      '</article>'
-    );
+    return R.renderWorkCard ? R.renderWorkCard(w, t, currentLang === "id") : "";
   }
 
   function renderDynamicContent() {
@@ -125,7 +77,11 @@
     const works = store.works || [];
     const w1 = document.getElementById("worksPageOne");
     const w2 = document.getElementById("worksPageTwo");
-    if (w1) w1.innerHTML = works.slice(0, 2).map((w) => renderWorkCard(w, t)).join("");
+    if (w1) {
+      w1.innerHTML = works.length
+        ? works.slice(0, 2).map((w) => renderWorkCard(w, t)).join("")
+        : (R.renderErrorFallback ? R.renderErrorFallback(isId) : "");
+    }
     if (w2) w2.innerHTML = works.slice(2, 4).map((w) => renderWorkCard(w, t)).join("");
 
     /* Articles list on Page 04 */
@@ -133,37 +89,118 @@
     const aWrap = document.getElementById("articlesContainer");
     if (aWrap) {
       const readTxt = t.blog_read || "Read →";
-      aWrap.innerHTML = articles.slice(0, 4).map((a, idx) => {
-        const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
-        const title = isId ? (a.title_id || a.title_en) : a.title_en;
-        const exc = isId ? (a.excerpt_id || a.excerpt_en) : a.excerpt_en;
+      aWrap.innerHTML = R.renderArticleList ? R.renderArticleList(articles, readTxt, isId) : "";
+    }
+
+    renderArticle(currentArticleIdx);
+    renderMobileReader(store, t, isId);
+    loadLiveNowAndChangelog();
+  }
+
+  let cachedLiveNow = null;
+  let cachedLiveChangelog = null;
+
+  async function loadLiveNowAndChangelog() {
+    const nowEl = document.getElementById("nowSummaryText");
+    const clTable = document.getElementById("changelogTable");
+    if (!nowEl && !clTable) return;
+    const isId = currentLang === "id";
+
+    const applyLive = () => {
+      if (nowEl && cachedLiveNow) {
+        const txt = isId ? (cachedLiveNow.body_id || cachedLiveNow.body_en) : (cachedLiveNow.body_en || cachedLiveNow.body_id);
+        if (txt) nowEl.textContent = txt;
+      }
+      if (clTable && Array.isArray(cachedLiveChangelog) && cachedLiveChangelog.length && R.renderChangelogRows) {
+        clTable.innerHTML = R.renderChangelogRows(cachedLiveChangelog, isId);
+      }
+    };
+
+    if (cachedLiveNow || cachedLiveChangelog) {
+      applyLive();
+      return;
+    }
+
+    try {
+      const [nowRes, clRes] = await Promise.all([
+        fetch("/api/now"),
+        fetch("/api/changelog")
+      ]);
+      if (nowRes.ok) {
+        const d = await nowRes.json().catch(() => null);
+        if (d && d.ok && d.now) cachedLiveNow = d.now;
+      }
+      if (clRes.ok) {
+        const d = await clRes.json().catch(() => null);
+        if (d && d.ok && Array.isArray(d.changelog)) cachedLiveChangelog = d.changelog;
+      }
+      applyLive();
+    } catch {
+      /* Offline/static preview keeps default HTML content cleanly */
+    }
+  }
+
+  function renderMobileReader(store, t, isId) {
+    const p = store.profile || {};
+    const mName = document.getElementById("mobileProfileName");
+    const mRole = document.getElementById("mobileProfileRole");
+    const mBio = document.getElementById("mobileProfileBio");
+    if (mName && p.name) mName.textContent = p.name;
+    if (mRole) mRole.textContent = isId ? (p.role_id || p.role_en || "") : (p.role_en || "");
+    if (mBio) mBio.textContent = isId ? (p.bio_id || p.bio_en || "") : (p.bio_en || "");
+
+    const mWorks = document.getElementById("mobileWorksList");
+    if (mWorks) {
+      mWorks.innerHTML = (store.works || []).map((w) => {
+        const desc = isId ? (w.desc_id || w.desc_en) : w.desc_en;
         return (
-          '<article class="note-item">' +
-          '<p class="note-meta">' + escapeHtml(topic) + '</p>' +
-          '<h3 class="note-title">' + escapeHtml(title) + '</h3>' +
-          '<p class="note-exc">' + escapeHtml(exc) + '</p>' +
-          '<button type="button" class="text-link" data-article="' + idx + '">' + escapeHtml(readTxt) + '</button>' +
-          '</article>'
+          '<article class="mobile-work-item">' +
+          '<div class="work-head"><h3 class="work-title">' + escapeHtml(w.title) + '</h3>' +
+          '<span class="work-meta">' + escapeHtml(w.year || "") + '</span></div>' +
+          '<p class="work-desc">' + escapeHtml(desc) + '</p>' +
+          '<div class="work-foot"><span class="work-stack-line">' + escapeHtml(w.stack) + '</span>' +
+          (w.repoUrl ? '<a href="' + escapeHtml(w.repoUrl) + '" target="_blank" rel="noopener" class="text-link">' + escapeHtml(t.p_view || "Repo →") + '</a>' : '') +
+          '</div></article>'
         );
       }).join("");
     }
 
-    renderArticle(currentArticleIdx);
+    const mArticles = document.getElementById("mobileArticlesList");
+    if (mArticles) {
+      mArticles.innerHTML = (store.articles || []).map((a) => {
+        const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
+        const title = isId ? (a.title_id || a.title_en) : a.title_en;
+        const left = sanitizeArticleHtml(isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en);
+        const right = sanitizeArticleHtml(isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en);
+        return (
+          '<details class="mobile-article-item">' +
+          '<summary><span class="note-meta" style="display:block;">' + escapeHtml(topic) + '</span>' + escapeHtml(title) + '</summary>' +
+          '<div class="mobile-article-body">' + left + right + '</div>' +
+          '</details>'
+        );
+      }).join("");
+    }
   }
 
-  /* ── AUTO-FIT BOOK PAGES (Zero offside on EN/ID switch or any desktop height) ── */
+  window.BookUtils = { sanitizeArticleHtml, renderStructuredBlocks };
+
+  /* ── AUTO-FIT BOOK PAGES (Gentle scale down to 0.88 + graceful internal scroll fallback) ── */
 
   function fitBookPages() {
     const pages = document.querySelectorAll(".page-scroll");
     pages.forEach((page) => {
+      page.classList.remove("is-overflowing");
       page.style.setProperty("--page-scale", "1");
       if (page.clientHeight <= 0) return;
       let scale = 1;
       let guard = 0;
-      while (page.scrollHeight > page.clientHeight + 1 && scale > 0.78 && guard < 12) {
+      while (page.scrollHeight > page.clientHeight + 1 && scale > 0.88 && guard < 6) {
         scale = Number((scale - 0.025).toFixed(3));
         page.style.setProperty("--page-scale", String(scale));
         guard += 1;
+      }
+      if (page.scrollHeight > page.clientHeight + 2) {
+        page.classList.add("is-overflowing");
       }
     });
   }
@@ -184,14 +221,27 @@
 
     const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
     const title = isId ? (a.title_id || a.title_en) : a.title_en;
-    const leftHtml = isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en;
-    const rightHtml = isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en;
+
+    /* Support both structured JSON blocks (preferred for Flask CRUD) and legacy HTML */
+    const bodyBlocks = isId ? (a.body_id || a.body_en) : a.body_en;
+    let leftMarkup = "";
+    let rightMarkup = "";
+    if (Array.isArray(bodyBlocks) && bodyBlocks.length) {
+      const splitAt = Math.ceil(bodyBlocks.length / 2);
+      leftMarkup = renderStructuredBlocks(bodyBlocks.slice(0, splitAt));
+      rightMarkup = renderStructuredBlocks(bodyBlocks.slice(splitAt));
+    } else {
+      const leftHtml = isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en;
+      const rightHtml = isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en;
+      leftMarkup = sanitizeArticleHtml(leftHtml);
+      rightMarkup = sanitizeArticleHtml(rightHtml);
+    }
 
     if (topicEl) topicEl.textContent = topic || "";
     if (topicRightEl) topicRightEl.textContent = topic || "";
     if (titleEl) titleEl.textContent = title || "";
-    if (leftEl) leftEl.innerHTML = leftHtml || "";
-    if (rightEl) rightEl.innerHTML = rightHtml || "";
+    if (leftEl) leftEl.innerHTML = leftMarkup;
+    if (rightEl) rightEl.innerHTML = rightMarkup;
 
     requestAnimationFrame(fitBookPages);
   }
@@ -218,6 +268,8 @@
 
     const langCode = document.getElementById("langCode");
     if (langCode) langCode.textContent = lang.toUpperCase();
+    const mobileLangBtn = document.getElementById("mobileLangToggle");
+    if (mobileLangBtn) mobileLangBtn.textContent = lang.toUpperCase();
 
     document.documentElement.lang = lang;
     updateThemeButtonLabel();
@@ -250,18 +302,33 @@
         applyLang(currentLang === "en" ? "id" : "en");
       });
     }
+    const mobileDarkBtn = document.getElementById("mobileThemeToggle");
+    if (mobileDarkBtn) {
+      mobileDarkBtn.addEventListener("click", () => {
+        applyTheme(currentTheme === "light" ? "dark" : "light");
+      });
+    }
+    const mobileLangBtn = document.getElementById("mobileLangToggle");
+    if (mobileLangBtn) {
+      mobileLangBtn.addEventListener("click", () => {
+        applyLang(currentLang === "en" ? "id" : "en");
+      });
+    }
     applyLang(currentLang);
   }
 
-  /* ── REAL PAGE-TURN SFX (MP3) ── */
+  /* ── REAL PAGE-TURN SFX (MP3, lightweight 2-slot pool instead of cloneNode per flip) ── */
 
-  const pageTurnBaseAudio = new Audio("assets/audio/page-turn.mp3");
-  pageTurnBaseAudio.preload = "auto";
+  const pageTurnPool = [new Audio("assets/audio/page-turn.mp3"), new Audio("assets/audio/page-turn.mp3")];
+  pageTurnPool.forEach((a) => { a.preload = "auto"; });
+  let pageTurnIdx = 0;
 
   function playPageFlipSound(isCover) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     try {
-      const sfx = pageTurnBaseAudio.cloneNode(true);
+      const sfx = pageTurnPool[pageTurnIdx % pageTurnPool.length];
+      pageTurnIdx += 1;
+      sfx.currentTime = 0;
       sfx.volume = isCover ? 0.65 : 0.5;
       sfx.playbackRate = isCover ? 0.88 : 1.0;
       sfx.play().catch(() => { /* ignore autoplay restriction */ });
@@ -272,6 +339,7 @@
 
   function initBookEngine() {
     const book = document.getElementById("book3d");
+    const bookMotion = document.getElementById("bookMotion");
     const stage = document.getElementById("bookStage");
     if (!book) return;
 
@@ -300,9 +368,29 @@
 
     let currentSpread = 0;
     let isFlipping = false;
+    let queuedSpread = null;
     let isOutroOpen = false;
     let isOutroAnimating = false;
     let floatTween = null;
+
+    const SPREAD_HASHES = ["#cover", "#works", "#notes", "#essay", "#support", "#back"];
+    const HASH_TO_SPREAD = {
+      "#cover": 0,
+      "#works": 1,
+      "#notes": 2,
+      "#essay": 3,
+      "#support": 4,
+      "#back": 5
+    };
+
+    function syncUrlHash(hash, replace) {
+      if (!window.history || !window.history.pushState) return;
+      if (window.location.hash === hash) return;
+      try {
+        if (replace) window.history.replaceState({ hash }, "", hash);
+        else window.history.pushState({ hash }, "", hash);
+      } catch { /* ignore file:// restrictions */ }
+    }
 
     const isMobile = () => window.innerWidth <= 720;
     const isReduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -315,16 +403,16 @@
     if (bookRibbon && ribbonBodyPath && window.Matter && !isReduced()) {
       const { Engine, World, Bodies, Body, Constraint } = window.Matter;
       const engine = Engine.create({
-        positionIterations: 10,
-        velocityIterations: 8,
-        constraintIterations: 6
+        positionIterations: 6,
+        velocityIterations: 4,
+        constraintIterations: 3
       });
       engine.gravity.x = 0;
       engine.gravity.y = 1.25;
 
       const BASE_X = 28;
       const TOTAL_LEN = 758;
-      const SEGMENTS = 14;
+      const SEGMENTS = 9;
       const SEG_LEN = TOTAL_LEN / SEGMENTS;
       const HW = 6.5;
       const NOTCH = 14;
@@ -440,6 +528,11 @@
       }
 
       function stepPhysics(ts) {
+        if (document.hidden || isOutroOpen || currentSpread === maxSpread || window.innerWidth <= 860) {
+          rafId = null;
+          lastTs = 0;
+          return;
+        }
         if (!lastTs) lastTs = ts;
         const dt = Math.min(20, Math.max(8, ts - lastTs));
         lastTs = ts;
@@ -458,7 +551,7 @@
           if (energy < 0.08) stillFrames += 1;
           else stillFrames = 0;
 
-          if (stillFrames > 45) {
+          if (stillFrames > 35) {
             rafId = null;
             lastTs = 0;
             stillFrames = 0;
@@ -472,12 +565,21 @@
       }
 
       function wakePhysics() {
+        if (document.hidden || isOutroOpen || currentSpread === maxSpread || window.innerWidth <= 860) return;
         stillFrames = 0;
         if (!rafId) {
           lastTs = 0;
           rafId = requestAnimationFrame(stepPhysics);
         }
       }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          lastTs = 0;
+        }
+      });
 
       let isTucked = true;
       let tuckPin = null;
@@ -598,23 +700,13 @@
     }
 
     function startFloat() {
-      if (!gsap || isReduced() || isMobile()) return;
-      if (floatTween) floatTween.kill();
-      floatTween = gsap.to(book, {
-        y: -8,
-        duration: 2.1,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
+      if (!bookMotion || isReduced() || isMobile()) return;
+      bookMotion.classList.add("is-cover");
     }
 
     function stopFloat() {
-      if (floatTween) {
-        floatTween.kill();
-        floatTween = null;
-      }
-      if (gsap) gsap.to(book, { y: 0, duration: 0.4, ease: "power2.out", overwrite: "auto" });
+      if (!bookMotion) return;
+      bookMotion.classList.remove("is-cover");
     }
 
     function applyRestingZIndices(spread) {
@@ -648,20 +740,30 @@
       if (prevBtn) {
         const prevDisabled = !isOutroOpen && currentSpread === 0;
         prevBtn.disabled = prevDisabled;
+        prevBtn.setAttribute("aria-disabled", String(prevDisabled));
         prevBtn.style.opacity = prevDisabled ? "0.35" : "1";
       }
       if (nextBtn) {
         const nextDisabled = isOutroOpen;
         nextBtn.disabled = nextDisabled;
+        nextBtn.setAttribute("aria-disabled", String(nextDisabled));
         nextBtn.style.opacity = nextDisabled ? "0.35" : "1";
       }
 
       const activeTabSpread = Math.min(currentSpread, 4);
       document.querySelectorAll(".chapter-tab").forEach((tab) => {
-        tab.classList.toggle("is-active", !isOutroOpen && Number(tab.dataset.spread) === activeTabSpread);
+        const active = !isOutroOpen && Number(tab.dataset.spread) === activeTabSpread;
+        tab.classList.toggle("is-active", active);
+        if (active) tab.setAttribute("aria-current", "page");
+        else tab.removeAttribute("aria-current");
       });
 
       if (window.ChapterNav && !isOutroOpen) window.ChapterNav.moveTo(activeTabSpread);
+
+      const deskShell = document.querySelector(".desk-shell");
+      if (deskShell) {
+        deskShell.classList.toggle("is-reading", !isOutroOpen && currentSpread > 0 && currentSpread < maxSpread);
+      }
 
       if (progressFill) {
         const pct = isOutroOpen ? 100 : Math.round((currentSpread / maxSpread) * 100);
@@ -702,7 +804,7 @@
 
       if (!gsap || instant || isReduced()) {
         if (gsap) {
-          gsap.set(book, { xPercent: targetXPercent, rotateX: targetRotX, rotateY: targetRotY, y: 0 });
+          gsap.set(book, { xPercent: targetXPercent, rotateX: targetRotX, rotateY: targetRotY });
         } else {
           book.style.transform = "translateX(" + targetXPercent + "%)";
         }
@@ -714,7 +816,6 @@
         xPercent: targetXPercent,
         rotateX: targetRotX,
         rotateY: targetRotY,
-        y: 0,
         duration: isCoverTransition ? 1.25 : 1.05,
         ease: isCoverTransition ? "power2.inOut" : "power3.inOut",
         overwrite: "auto",
@@ -726,12 +827,13 @@
 
     /* ── GSAP CAMERA PAN: BACK COVER -> LEAVE A NOTE POSTCARD ── */
 
-    function enterOutro() {
+    function enterOutro(fromPopState) {
       if (!outroStage || isOutroOpen || isOutroAnimating || isFlipping) return;
       isOutroOpen = true;
       isOutroAnimating = true;
       stopFloat();
       if (backCoverSheen) backCoverSheen.style.opacity = "0";
+      if (!fromPopState) syncUrlHash("#note", false);
       refreshCounter();
 
       outroStage.classList.add("is-active");
@@ -768,18 +870,21 @@
       }
     }
 
-    function exitOutro(afterSpread) {
+    function exitOutro(afterSpread, fromPopState) {
       if (!outroStage || !isOutroOpen || isOutroAnimating) return;
       isOutroOpen = false;
       isOutroAnimating = true;
       outroStage.setAttribute("aria-hidden", "true");
+      if (!fromPopState && typeof afterSpread !== "number") {
+        syncUrlHash(SPREAD_HASHES[currentSpread] || "#back", false);
+      }
       refreshCounter();
 
       const finish = () => {
         outroStage.classList.remove("is-active");
         isOutroAnimating = false;
         if (typeof afterSpread === "number" && afterSpread !== currentSpread) {
-          goToSpread(afterSpread);
+          goToSpread(afterSpread, fromPopState);
         } else if (currentSpread === 0 || currentSpread === maxSpread) {
           startFloat();
         }
@@ -797,17 +902,25 @@
         .to(stage, { y: 0, scale: 1, opacity: 1, duration: 0.72, ease: "power3.out" }, 0.1);
     }
 
-    function goToSpread(target) {
+    function goToSpread(target, fromPopState) {
+      target = Math.max(0, Math.min(maxSpread, target));
       if (isOutroOpen) {
-        exitOutro(target);
+        exitOutro(target, fromPopState);
         return;
       }
-      target = Math.max(0, Math.min(maxSpread, target));
-      if (target === currentSpread || isFlipping) return;
+      if (isFlipping) {
+        /* 1-step navigation queue so rapid clicks never feel dropped */
+        queuedSpread = target;
+        return;
+      }
+      if (target === currentSpread) return;
 
       const from = currentSpread;
       const forward = target > from;
       currentSpread = target;
+      /* Freeze cover motion before any leaf flip, including the back cover. */
+      stopFloat();
+      if (!fromPopState) syncUrlHash(SPREAD_HASHES[target] || "#cover", false);
 
       if (coverSheen && target !== 0) coverSheen.style.opacity = "0";
       if (backCoverSheen && target !== maxSpread) backCoverSheen.style.opacity = "0";
@@ -855,6 +968,13 @@
           book.classList.toggle("is-closed", target === 0);
           book.classList.toggle("is-back-closed", target === maxSpread);
           isFlipping = false;
+          if (queuedSpread !== null && queuedSpread !== currentSpread) {
+            const nextQueued = queuedSpread;
+            queuedSpread = null;
+            goToSpread(nextQueued);
+            return;
+          }
+          queuedSpread = null;
           if (target === 0 || target === maxSpread) startFloat();
         }
       });
@@ -904,8 +1024,6 @@
               );
             }
 
-            tl.to(book, { y: 2.5, duration: 0.12, ease: "power2.out" }, startAt + totalDur - 0.12)
-              .to(book, { y: 0, duration: 0.24, ease: "power2.out" }, startAt + totalDur);
           } else {
             tl.to(leaf, { rotateY: -94, duration: liftDur, ease: "power2.in" }, startAt);
             tl.to(leaf, { rotateY: 0, duration: landDur, ease: "power2.out" }, startAt + liftDur);
@@ -923,8 +1041,6 @@
               ).set(coverCastShadow, { opacity: 0 }, startAt + totalDur);
             }
 
-            tl.to(book, { y: 3, duration: 0.11, ease: "power2.in" }, startAt + totalDur - 0.11)
-              .to(book, { y: 0, duration: 0.26, ease: "power2.out" }, startAt + totalDur);
           }
 
           if (deskShadow) {
@@ -957,10 +1073,12 @@
       });
     }
 
-    /* Initial layout (support direct hash like #works, #notes, #essay, #support) */
-    const hashMap = { "#works": 1, "#notes": 2, "#essay": 3, "#support": 4 };
-    const startSpread = hashMap[window.location.hash.toLowerCase()] || 0;
+    /* Initial layout (support direct hash like #cover, #works, #notes, #essay, #support, #back, #note) */
+    const initHash = window.location.hash.toLowerCase();
+    const startOutro = initHash === "#note";
+    const startSpread = startOutro ? maxSpread : (HASH_TO_SPREAD[initHash] ?? 0);
     currentSpread = startSpread;
+    if (!initHash) syncUrlHash(SPREAD_HASHES[startSpread], true);
 
     leaves.forEach((leaf, i) => {
       const rot = i < startSpread ? -180 : 0;
@@ -972,6 +1090,23 @@
     updateStacks(startSpread);
     positionBook(startSpread, true);
     refreshCounter();
+    if (startOutro) enterOutro(true);
+
+    /* Sync browser Back / Forward buttons with book spreads & outro */
+    window.addEventListener("popstate", () => {
+      const h = window.location.hash.toLowerCase();
+      if (h === "#note") {
+        if (currentSpread !== maxSpread) goToSpread(maxSpread, true);
+        setTimeout(() => enterOutro(true), 80);
+        return;
+      }
+      const nextSpread = HASH_TO_SPREAD[h] ?? 0;
+      if (isOutroOpen) {
+        exitOutro(nextSpread, true);
+      } else {
+        goToSpread(nextSpread, true);
+      }
+    });
 
     /* Interactive 3D tilt + soft hardcover sheen when closed (Front Cover 0 or Back Cover 5) */
     if (gsap && stage && !isReduced()) {
@@ -996,7 +1131,7 @@
           activeSheen.style.setProperty("--sheen-x", sx + "%");
           activeSheen.style.setProperty("--sheen-y", sy + "%");
           activeSheen.style.setProperty("--sheen-angle", angle + "deg");
-          activeSheen.style.opacity = "1";
+          activeSheen.style.opacity = "0.45";
         }
       });
 
@@ -1044,25 +1179,41 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ name, message })
           });
+          if (res.status === 404 || res.status === 405) {
+            throw new Error("STATIC_PREVIEW");
+          }
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data.ok) throw new Error(data.error || "API unavailable");
+          if (!res.ok || !data.ok) {
+            if (pcStatus) {
+              pcStatus.classList.add("is-error");
+              pcStatus.textContent = data.error || (isId ? "Gagal mengirim kartu pos. Coba lagi." : "Failed to send postcard. Please try again.");
+            }
+            return;
+          }
 
           if (pcStatus) {
+            pcStatus.classList.remove("is-error");
             pcStatus.textContent = isId
               ? "Kartu pos terkirim & tersimpan! Terima kasih ✉️"
               : "Postcard sent & saved! Thank you ✉️";
           }
           if (nameEl) nameEl.value = "";
           if (msgEl) msgEl.value = "";
-        } catch {
-          /* Static preview fallback: open default mail client */
-          const subject = encodeURIComponent("Postcard from " + name + " (razorcode.xyz)");
-          const body = encodeURIComponent("Hi Hafid,\n\n" + message + "\n\n— " + name);
-          if (pcStatus) {
+        } catch (err) {
+          if (err && err.message !== "STATIC_PREVIEW") {
+            if (pcStatus) {
+              pcStatus.classList.add("is-error");
+              pcStatus.textContent = isId
+                ? "Koneksi gagal. Membuka aplikasi email sebagai alternatif..."
+                : "Network unavailable. Opening your email app as fallback...";
+            }
+          } else if (pcStatus) {
             pcStatus.textContent = isId
               ? "Membuka aplikasi email..."
               : "Opening your email app...";
           }
+          const subject = encodeURIComponent("Postcard from " + name + " (razorcode.xyz)");
+          const body = encodeURIComponent("Hi Hafid,\n\n" + message + "\n\n— " + name);
           window.location.href = "mailto:hafid16206@gmail.com?subject=" + subject + "&body=" + body;
         } finally {
           if (pcSubmitBtn) pcSubmitBtn.disabled = false;
@@ -1070,10 +1221,13 @@
       });
     }
 
-    /* Click handlers */
+    /* Click handlers: cover only opens on Open Book button or non-interactive cover area */
     const frontCover = document.getElementById("frontCoverFace");
     if (frontCover) {
-      frontCover.addEventListener("click", () => goToSpread(1));
+      frontCover.addEventListener("click", (e) => {
+        if (e.target.closest("a, button:not(#openBookBtn), input, textarea, select")) return;
+        goToSpread(1);
+      });
     }
 
     document.addEventListener("click", (e) => {
@@ -1106,6 +1260,15 @@
     let lastWheelTurn = 0;
     const handleDeskWheel = (e) => {
       if (Math.abs(e.deltaY) < 18 || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+
+      /* If scrolling inside an overflowing page, let internal scroll finish before flipping */
+      const scrollBox = e.target && e.target.closest ? e.target.closest(".page-scroll.is-overflowing") : null;
+      if (scrollBox) {
+        const atTop = scrollBox.scrollTop <= 1;
+        const atBottom = scrollBox.scrollTop + scrollBox.clientHeight >= scrollBox.scrollHeight - 2;
+        if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) return;
+      }
+
       e.preventDefault();
       const now = Date.now();
       if (isFlipping || isOutroAnimating || now - lastWheelTurn < 650) return;
@@ -1412,7 +1575,7 @@
 
   /* ── LOCAL LO-FI AUDIO PLAYER (assets/audio/) ── */
 
-  const LOFI_AUDIO_SRC = "assets/audio/Moavii - Warm Cup of Coffe (freetouse.com).mp3";
+  const LOFI_AUDIO_SRC = "assets/audio/Moavii - Warm Cup of Coffee (freetouse.com).mp3";
 
   function initLofiToggle() {
     const btn = document.getElementById("lofiToggle");
@@ -1503,6 +1666,8 @@
     };
 
     const fadePlay = async () => {
+      if (label) label.textContent = "Lo-fi: Loading...";
+      btn.disabled = true;
       try {
         await audio.play();
         syncUI(true, true);
@@ -1513,8 +1678,22 @@
         }
       } catch {
         syncUI(false, false);
+        if (label) {
+          label.textContent = "Lo-fi: Error";
+          setTimeout(() => { if (!isPlaying) label.textContent = "Lo-fi: Off"; }, 2400);
+        }
+      } finally {
+        btn.disabled = false;
       }
     };
+
+    audio.addEventListener("error", () => {
+      syncUI(false, false);
+      if (label) {
+        label.textContent = "Lo-fi: Error";
+        setTimeout(() => { if (!isPlaying) label.textContent = "Lo-fi: Off"; }, 2400);
+      }
+    });
 
     /* Top-right Lo-fi button turns player fully ON or OFF (hiding island & shifting links back) */
     btn.addEventListener("click", () => {
@@ -1599,6 +1778,43 @@
     });
   }
 
+  /* ── ACCESSIBLE FOCUS TRAP HELPER FOR MODALS ── */
+
+  function createFocusTrap(modalEl) {
+    let prevFocus = null;
+    const selector = 'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+
+    const onKeydown = (e) => {
+      if (e.key !== "Tab") return;
+      const focusables = Array.from(modalEl.querySelectorAll(selector)).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    return {
+      activate() {
+        prevFocus = document.activeElement;
+        modalEl.addEventListener("keydown", onKeydown);
+        const first = modalEl.querySelector(selector);
+        if (first) setTimeout(() => first.focus(), 40);
+      },
+      deactivate() {
+        modalEl.removeEventListener("keydown", onKeydown);
+        if (prevFocus && typeof prevFocus.focus === "function") {
+          try { prevFocus.focus(); } catch { /* ignore */ }
+        }
+      }
+    };
+  }
+
   /* ── INFO POPUP MODAL (GSAP Rounded Card) ── */
 
   function initInfoModal() {
@@ -1609,6 +1825,7 @@
     if (!toggleBtn || !backdrop || !modal) return;
 
     const gsap = window.gsap;
+    const trap = createFocusTrap(modal);
     let isOpen = false;
 
     function openModal() {
@@ -1616,6 +1833,7 @@
       isOpen = true;
       backdrop.classList.add("is-open");
       backdrop.setAttribute("aria-hidden", "false");
+      trap.activate();
       if (gsap) {
         gsap.to(backdrop, { opacity: 1, duration: 0.24, ease: "power2.out", overwrite: "auto" });
         gsap.fromTo(
@@ -1632,6 +1850,7 @@
       if (!isOpen) return;
       isOpen = false;
       backdrop.setAttribute("aria-hidden", "true");
+      trap.deactivate();
       if (gsap) {
         gsap.to(modal, { opacity: 0, scale: 0.94, y: 8, duration: 0.18, ease: "power2.in", overwrite: "auto" });
         gsap.to(backdrop, {
@@ -1667,6 +1886,7 @@
     if (!toggleBtn || !backdrop || !modal) return;
 
     const gsap = window.gsap;
+    const trap = createFocusTrap(modal);
     let isOpen = false;
 
     function openModal() {
@@ -1674,6 +1894,7 @@
       isOpen = true;
       backdrop.classList.add("is-open");
       backdrop.setAttribute("aria-hidden", "false");
+      trap.activate();
       if (gsap) {
         gsap.to(backdrop, { opacity: 1, duration: 0.24, ease: "power2.out", overwrite: "auto" });
         gsap.fromTo(
@@ -1690,6 +1911,7 @@
       if (!isOpen) return;
       isOpen = false;
       backdrop.setAttribute("aria-hidden", "true");
+      trap.deactivate();
       if (gsap) {
         gsap.to(modal, { opacity: 0, scale: 0.94, y: 8, duration: 0.18, ease: "power2.in", overwrite: "auto" });
         gsap.to(backdrop, {
