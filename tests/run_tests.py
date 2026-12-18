@@ -24,8 +24,6 @@ class TestPortfolioIntegrity(unittest.TestCase):
             "js/main.js",
             "js/admin.js",
             "js/content-store.js",
-            "js/i18n/en.js",
-            "js/i18n/id.js",
         ]
         for rel in js_files:
             res = subprocess.run(["node", "--check", str(ROOT / rel)], capture_output=True, text=True)
@@ -193,12 +191,52 @@ class TestFlaskBackend(unittest.TestCase):
             conn.commit()
 
     def test_live_now_changelog_and_seo_routes(self):
+        health = self.client.get("/api/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_json()["runtime"], "flask-sqlite")
+
+        boot = self.client.get("/api/bootstrap")
+        self.assertEqual(boot.status_code, 200)
+        boot_json = boot.get_json()
+        self.assertGreaterEqual(len(boot_json["works"]), 3)
+        self.assertGreaterEqual(len(boot_json["articles"]), 4)
+
+        self.assertEqual(self.client.get("/api/i18n/en").status_code, 200)
+        js_en = self.client.get("/js/i18n/en.js")
+        self.assertEqual(js_en.status_code, 200)
+        self.assertIn(b"window.TRANSLATIONS.en", js_en.data)
+        js_id = self.client.get("/js/i18n/id.js")
+        self.assertEqual(js_id.status_code, 200)
+        self.assertIn(b"window.TRANSLATIONS.id", js_id.data)
+
         self.assertEqual(self.client.get("/api/now").status_code, 200)
         cl = self.client.get("/api/changelog")
         self.assertEqual(cl.status_code, 200)
         self.assertGreaterEqual(len(cl.get_json()["changelog"]), 1)
-        self.assertEqual(self.client.get("/work/aksaraloka").status_code, 200)
-        self.assertEqual(self.client.get("/sitemap.xml").status_code, 200)
+
+        ssr = self.client.get("/work/aksaraloka")
+        self.assertEqual(ssr.status_code, 200)
+        self.assertIn(b"AksaraLoka", ssr.data)
+        self.assertIn(b'property="og:title"', ssr.data)
+        self.assertIn(b"application/ld+json", ssr.data)
+
+        ssr_id = self.client.get("/work/aksaraloka?lang=id")
+        self.assertEqual(ssr_id.status_code, 200)
+        self.assertIn(b"Keputusan Teknis", ssr_id.data)
+
+        self.assertEqual(self.client.get("/work/slug-tidak-ada").status_code, 404)
+
+        sm = self.client.get("/sitemap.xml")
+        self.assertEqual(sm.status_code, 200)
+        self.assertIn(b"/work/aksaraloka", sm.data)
+
+        rss = self.client.get("/feed.xml")
+        self.assertEqual(rss.status_code, 200)
+        self.assertIn(b"<rss version=\"2.0\">", rss.data)
+        self.assertIn(b"AksaraLoka", rss.data)
+
+        self.assertEqual(self.client.post("/api/ping", json={"path": "/", "lang": "id"}).status_code, 200)
+        self.assertEqual(self.client.get("/api/stats").status_code, 401)
         self.assertEqual(self.client.get("/robots.txt").status_code, 200)
 
 

@@ -1,0 +1,8 @@
+# Tandai library pihak ketiga agar GitHub Linguist menghitung bahasa kode asli proyek
+js/vendor/** linguist-vendored
+*.min.js linguist-vendored
+*.min.css linguist-vendored
+
+# Pastikan file Python & HTML terdeteksi konsisten
+*.py linguist-language=Python
+templates/*.html linguist-detectable=true

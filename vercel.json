@@ -2,7 +2,10 @@
   "rewrites": [
     { "source": "/", "destination": "/me.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/work/:slug", "destination": "/work.html" },
+    { "source": "/work/:slug", "destination": "/api/index.py" },
+    { "source": "/js/i18n/:lang.js", "destination": "/api/index.py" },
+    { "source": "/sitemap.xml", "destination": "/api/index.py" },
+    { "source": "/feed.xml", "destination": "/api/index.py" },
     { "source": "/api/(.*)", "destination": "/api/index.py" }
   ]
 }

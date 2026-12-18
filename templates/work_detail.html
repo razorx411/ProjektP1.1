@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ work.title }} — Case Study · Hafid Fathurrohman</title>
+  <meta name="description" content="{{ desc_text }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ work.title }} — Case Study · Hafid Fathurrohman">
+  <meta property="og:description" content="{{ desc_text }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:image" content="{{ og_image }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{{ jsonld_script | safe }}</script>
+  <link rel="icon" type="image/png" href="/assets/images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --accent: #4285f4;
+      --soft: #f8fafc;
+    }
+    html[data-theme="dark"] {
+      --bg: #0f172a;
+      --paper: #161f33;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #27344f;
+      --accent: #60a5fa;
+      --soft: #1e293b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3.5rem;
+    }
+    .shell { max-width: 820px; margin: 0 auto; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      font-family: "JetBrains Mono", monospace; font-size: 0.74rem;
+    }
+    .topbar a, .topbar button {
+      color: var(--ink); text-decoration: none;
+      background: var(--paper); border: 1px solid var(--line);
+      padding: 0.42rem 0.78rem; border-radius: 8px; cursor: pointer;
+      font-family: inherit; font-size: inherit;
+    }
+    .topbar a:hover, .topbar button:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar-right { display: flex; gap: 0.5rem; }
+    .sheet {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 14px; padding: clamp(1.3rem, 3.5vw, 2.4rem);
+      box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.2);
+    }
+    .eyebrow {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+      margin-bottom: 0.55rem;
+    }
+    .status-pill {
+      padding: 0.16rem 0.5rem; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--soft); color: var(--accent);
+      font-weight: 600;
+    }
+    h1 { font-size: clamp(1.6rem, 3.6vw, 2.25rem); letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 0.65rem; }
+    .lead { font-size: 0.98rem; color: var(--muted); margin-bottom: 1.2rem; }
+    .metrics-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
+    .metric-chip {
+      font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+      padding: 0.34rem 0.65rem; border-radius: 7px;
+      background: var(--soft); border: 1px solid var(--line);
+    }
+    .hero-frame {
+      width: 100%; aspect-ratio: 16 / 7; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--soft);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin-bottom: 1.5rem;
+    }
+    .hero-frame img { max-height: 75%; max-width: 75%; object-fit: contain; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+    .section-card { padding: 1.05rem 1.15rem; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); }
+    .section-card h2 {
+      font-family: "JetBrains Mono", monospace; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent);
+      margin-bottom: 0.45rem;
+    }
+    .section-card p { font-size: 0.9rem; text-align: left; }
+    .actions {
+      display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center;
+      margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--line);
+      font-family: "JetBrains Mono", monospace; font-size: 0.78rem;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff; text-decoration: none;
+      padding: 0.55rem 1rem; border-radius: 8px; font-weight: 600;
+    }
+    .btn-ghost {
+      color: var(--ink); text-decoration: none; border: 1px solid var(--line);
+      padding: 0.53rem 0.95rem; border-radius: 8px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .ssr-note {
+      margin-top: 1rem; text-align: center;
+      font-family: "JetBrains Mono", monospace; font-size: 0.68rem; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Case study navigation">
+      <a href="/#works">{{ "← Kembali ke Buku" if lang == "id" else "← Back to Book" }}</a>
+      <div class="topbar-right">
+        <a href="/work/{{ work.slug }}?lang={{ 'en' if lang == 'id' else 'id' }}">{{ "EN" if lang == "id" else "ID" }}</a>
+        <button type="button" id="themeBtn">Theme</button>
+      </div>
+    </nav>
+
+    <article class="sheet">
+      <div class="eyebrow">
+        <span class="status-pill">{{ work.status }}</span>
+        <span>{{ work.year }}</span>
+        {% if duration_text %}<span>· {{ duration_text }}</span>{% endif %}
+      </div>
+      <h1>{{ work.title }}</h1>
+      <p class="lead">{{ desc_text }}</p>
+
+      {% if metric_chips %}
+      <div class="metrics-bar">
+        {% for chip in metric_chips %}
+        <span class="metric-chip">{{ chip }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if work.image %}
+      <div class="hero-frame">
+        <img src="/{{ work.image }}" alt="{{ work.title }}">
+      </div>
+      {% endif %}
+
+      <div class="grid-2">
+        {% for label, body in sections %}
+        <section class="section-card">
+          <h2>{{ label }}</h2>
+          <p>{{ body }}</p>
+        </section>
+        {% endfor %}
+      </div>
+
+      <div class="actions">
+        {% if work.repo_url %}
+        <a class="btn-primary" href="{{ work.repo_url }}" target="_blank" rel="noopener">{{ "Lihat Repo ↗" if lang == "id" else "View Repository ↗" }}</a>
+        {% endif %}
+        {% if work.demo_url %}
+        <a class="btn-ghost" href="{{ work.demo_url }}" target="_blank" rel="noopener">{{ "Demo Live ↗" if lang == "id" else "Live Demo ↗" }}</a>
+        {% endif %}
+        <span class="metric-chip">{{ work.stack }}</span>
+      </div>
+    </article>
+
+    <p class="ssr-note">Rendered with Flask + Jinja2 · {{ app_version }}</p>
+  </div>
+
+  <script>
+    (function () {
+      var saved = localStorage.getItem("razorbook_theme") || "light";
+      document.documentElement.setAttribute("data-theme", saved);
+      var btn = document.getElementById("themeBtn");
+      function sync() { btn.textContent = saved === "dark" ? "Light" : "Dark"; }
+      sync();
+      btn.addEventListener("click", function () {
+        saved = saved === "dark" ? "light" : "dark";
+        localStorage.setItem("razorbook_theme", saved);
+        document.documentElement.setAttribute("data-theme", saved);
+        sync();
+      });
+    })();
+  </script>
+</body>
+</html>

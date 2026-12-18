@@ -170,17 +170,30 @@
       mArticles.innerHTML = (store.articles || []).map((a) => {
         const topic = isId ? (a.topic_id || a.topic_en) : a.topic_en;
         const title = isId ? (a.title_id || a.title_en) : a.title_en;
-        const left = sanitizeArticleHtml(isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en);
-        const right = sanitizeArticleHtml(isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en);
+        const blocks = isId ? (a.body_id || a.body_en) : a.body_en;
+        let bodyHtml = "";
+        if (Array.isArray(blocks) && blocks.length) {
+          bodyHtml = renderStructuredBlocks(blocks);
+        } else {
+          const left = sanitizeArticleHtml(isId ? (a.leftHtml_id || a.leftHtml_en) : a.leftHtml_en);
+          const right = sanitizeArticleHtml(isId ? (a.rightHtml_id || a.rightHtml_en) : a.rightHtml_en);
+          bodyHtml = left + right;
+        }
         return (
           '<details class="mobile-article-item">' +
           '<summary><span class="note-meta" style="display:block;">' + escapeHtml(topic) + '</span>' + escapeHtml(title) + '</summary>' +
-          '<div class="mobile-article-body">' + left + right + '</div>' +
+          '<div class="mobile-article-body">' + bodyHtml + '</div>' +
           '</details>'
         );
       }).join("");
     }
   }
+
+  window.addEventListener("razorbook:content-ready", () => {
+    renderDynamicContent();
+    renderArticle(currentArticleIdx);
+    renderMobileReader();
+  });
 
   window.BookUtils = { sanitizeArticleHtml, renderStructuredBlocks };
 
