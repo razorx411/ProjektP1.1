@@ -17,7 +17,7 @@
 
 ---
 
-## ✨ Preview
+## Preview
 
 <p align="center">
   <a href="./assets/vid/test1.mp4" title="Watch interactive demo video">
@@ -29,19 +29,19 @@
 
 ---
 
-## 🎯 Highlights
+## Highlights
 
 | Pillar | What It Does |
 | :--- | :--- |
-| **📖 Tactile 3D Book** | Physical page-turn transitions with GSAP, cover-only gentle float so reading pages stay calm, interactive silk bookmark ribbon (Matter.js), and soft page-turn audio. |
-| **🧪 Real Case Studies (SSR)** | Dedicated `/work/<slug>` pages server-rendered via **Flask + Jinja2** with metrics, Problem → Decisions → Results, dynamic Open Graph tags, and Schema.org JSON-LD. |
-| **🐍 Modular Python Backend** | Clean `backend/` package powering SQLite CRUD (pagination, unique slugs, draft/published, soft delete), live Now & Changelog, privacy-friendly analytics, and Gmail SMTP postcards. |
-| **🌐 Bilingual & Accessible** | Instant **EN / ID** toggle served from `backend/i18n.py`, Light / Dark desk themes, keyboard navigation, focus-trapped modals, reduced-motion support, and a clean mobile reader fallback. |
-| **🎵 Quiet Desk Atmosphere** | Optional built-in Lo-fi player with a minimal Dynamic Island indicator in the footer and a 2px reading progress bar. |
+| ** Tactile 3D Book** | Physical page-turn transitions with GSAP, cover-only gentle float so reading pages stay calm, interactive silk bookmark ribbon (Matter.js), and soft page-turn audio. |
+| ** Real Case Studies (SSR)** | Dedicated `/work/<slug>` pages server-rendered via **Flask + Jinja2** with metrics, Problem → Decisions → Results, dynamic Open Graph tags, and Schema.org JSON-LD. |
+| ** Modular Python Backend** | Clean `backend/` package powering SQLite CRUD (pagination, unique slugs, draft/published, soft delete), live Now & Changelog, privacy-friendly analytics, and Gmail SMTP postcards. |
+| ** Bilingual & Accessible** | Instant **EN / ID** toggle served from `backend/i18n.py`, Light / Dark desk themes, keyboard navigation, focus-trapped modals, reduced-motion support, and a clean mobile reader fallback. |
+| ** Quiet Desk Atmosphere** | Optional built-in Lo-fi player with a minimal Dynamic Island indicator in the footer and a 2px reading progress bar. |
 
 ---
 
-## 🧭 Controls
+##  Controls
 
 | Action | Shortcut / Gesture |
 | :--- | :--- |
@@ -53,7 +53,7 @@
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 ```mermaid
 flowchart LR
@@ -96,7 +96,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><strong>🔌 REST API & Feeds</strong></summary>
+<summary><strong> REST API & Feeds</strong></summary>
 
 | Method & Endpoint | Access | Description |
 | :--- | :---: | :--- |
@@ -113,7 +113,7 @@ flowchart LR
 
 ---
 
-## 🚀 Run Locally
+##  Run Locally
 
 Requires **Python 3.11+**.
 
